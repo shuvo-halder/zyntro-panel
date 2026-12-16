@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Elements - Panda Dashboard</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- AOS (Animate On Scroll) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- NProgress (Loading Bar) -->
+    <link rel="stylesheet" href="https://unpkg.com/nprogress@0.2.0/nprogress.css"/>
+    
+    <!-- Toastify (Notifications) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <style>
+        /* Custom NProgress styling */
+        #nprogress .bar {
+            background: linear-gradient(to right, #3b82f6, #8b5cf6) !important;
+            height: 3px !important;
+        }
+        
+        #nprogress .peg {
+            box-shadow: 0 0 10px #3b82f6, 0 0 5px #3b82f6 !important;
+        }
+        /* Custom styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        /* Sidebar styles */
+        .sidebar {
+            background: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        /* Mobile styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+                width: 16rem !important;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+        }
+        
+        /* Desktop styles */
+        @media (min-width: 769px) {
+            .sidebar.desktop-hidden {
+                transform: translateX(-100%);
+            }
+            
+            .main-content.sidebar-hidden {
+                margin-left: 0 !important;
+                transition: margin-left 0.3s ease-in-out;
+            }
+            
+            .main-content {
+                transition: margin-left 0.3s ease-in-out;
+            }
+        }
+        
+        /* Menu item styles */
+        .menu-item {
+            transition: all 0.2s ease;
+        }
+        
+        .menu-item:hover {
+            background-color: #f3f4f6;
+            padding-left: 1.5rem;
+        }
+        
+        .menu-item.active {
+            background-color: #eff6ff;
+            border-left: 3px solid #3b82f6;
+        }
+        
+        /* Badge styles */
+        .badge-new {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Progress bar animation */
+        @keyframes progressAnimation {
+            0% { width: 0; }
+        }
+        
+        .progress-bar-animated {
+            animation: progressAnimation 1.5s ease-in-out;
+        }
+        
+        /* Spinner animation */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Pulse animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+        
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 120px;
+            background-color: #1f2937;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Sidebar Overlay (for mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar w-64 h-screen fixed left-0 top-0 overflow-y-auto" id="sidebar">
+        <!-- User Profile Card -->
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center space-x-3">
+                <img src="https://ui-avatars.com/api/?name=Bessie+Cooper&background=3b82f6&color=fff&size=48" 
+                     alt="Bessie Cooper" 
+                     class="w-12 h-12 rounded-full">
+                <div>
+                    <h3 class="text-gray-900 font-semibold text-sm">Bessie Cooper</h3>
+                    <p class="text-gray-500 text-xs">Founder</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <nav class="p-4">
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Menu</h4>
+                <a href="index.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Components</h4>
+                
+                <a href="ui-elements.html" class="menu-item active flex items-center space-x-3 px-3 py-2.5 text-blue-600 rounded-lg">
+                    <i class="fas fa-cube w-5"></i>
+                    <span class="text-sm">UI Elements</span>
+                </a>
+                
+                <a href="forms.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span class="text-sm">Forms</span>
+                    <span class="badge-new ml-auto text-xs text-white px-2 py-0.5 rounded-full">New</span>
+                </a>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-chart-pie w-5"></i>
+                    <span class="text-sm">Charts</span>
+                    <i class="fas fa-chevron-right ml-auto text-xs"></i>
+                </a>
+                
+                <a href="tables.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-table w-5"></i>
+                    <span class="text-sm">Tables</span>
+                </a>
+                
+                <div class="submenu">
+                    <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                        <i class="fas fa-icons w-5"></i>
+                        <span class="text-sm">Icons</span>
+                        <i class="fas fa-chevron-down ml-auto text-xs"></i>
+                    </a>
+                    <div class="ml-8 mt-1 space-y-1">
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900 flex items-center">
+                            Sass 
+                            <span class="ml-2 w-2 h-2 bg-green-400 rounded-full"></span>
+                        </a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Sass</a>
+                    </div>
+                </div>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg mt-2">
+                    <i class="fas fa-map-marked-alt w-5"></i>
+                    <span class="text-sm">Maps</span>
+                    <span class="bg-red-500 ml-auto text-xs text-white px-2 py-0.5 rounded-full">New</span>
+                </a>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Extras</h4>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-layer-group w-5"></i>
+                    <span class="text-sm">Layouts</span>
+                    <i class="fas fa-chevron-right ml-auto text-xs"></i>
+                </a>
+                
+                <div class="ml-8 mt-1 space-y-1">
+                    <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                    <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Sass</a>
+                </div>
+                
+                <a href="blank-page.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg mt-2">
+                    <i class="fas fa-file w-5"></i>
+                    <span class="text-sm">Blank Page</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="md:ml-64 min-h-screen main-content" id="mainContent">
+        <!-- Top Navigation -->
+        <header class="bg-white shadow-sm sticky top-0 z-30">
+            <div class="flex items-center justify-between px-6 py-4">
+                <!-- Left: Hamburger -->
+                <div class="flex items-center space-x-4">
+                    <button id="hamburgerBtn" class="text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Center: Search Bar -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" 
+                               placeholder="Search" 
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Right: Icons and User Profile -->
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="far fa-user-circle text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="far fa-comment-dots text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 relative">
+                        <i class="far fa-bell text-xl"></i>
+                        <span class="absolute top-0 right-0 w-2 h-2 bg-green-500 rounded-full"></span>
+                    </button>
+                    <div class="flex items-center space-x-2 ml-4">
+                        <img src="https://ui-avatars.com/api/?name=Bessie+Cooper&background=3b82f6&color=fff&size=40" 
+                             alt="Bessie Cooper" 
+                             class="w-10 h-10 rounded-full">
+                        <div class="hidden lg:block">
+                            <p class="text-sm font-semibold text-gray-900">Bessie Cooper</p>
+                            <p class="text-xs text-gray-500">Founder</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- UI Elements Content -->
+        <main class="p-6">
+            <!-- Breadcrumb -->
+            <div class="mb-6">
+                <nav class="flex" aria-label="Breadcrumb">
+                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                        <li class="inline-flex items-center">
+                            <a href="index.html" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600">
+                                <i class="fas fa-home mr-2"></i>
+                                Home
+                            </a>
+                        </li>
+                        <li>
+                            <div class="flex items-center">
+                                <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">UI Elements</span>
+                            </div>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+
+            <!-- Page Title -->
+            <div class="mb-8" data-aos="fade-down">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">UI Elements</h2>
+                <p class="text-gray-600">Reusable components and interface elements</p>
+            </div>
+
+            <!-- Buttons Section -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6" data-aos="fade-up">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Buttons</h3>
+                
+                <!-- Primary Buttons -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Primary Buttons</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors">
+                            Primary
+                        </button>
+                        <button class="px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors">
+                            Success
+                        </button>
+                        <button class="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors">
+                            Danger
+                        </button>
+                        <button class="px-6 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg font-medium transition-colors">
+                            Warning
+                        </button>
+                        <button class="px-6 py-2.5 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors">
+                            Secondary
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Outline Buttons -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Outline Buttons</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="px-6 py-2.5 border-2 border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white rounded-lg font-medium transition-colors">
+                            Primary
+                        </button>
+                        <button class="px-6 py-2.5 border-2 border-green-500 text-green-500 hover:bg-green-500 hover:text-white rounded-lg font-medium transition-colors">
+                            Success
+                        </button>
+                        <button class="px-6 py-2.5 border-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white rounded-lg font-medium transition-colors">
+                            Danger
+                        </button>
+                        <button class="px-6 py-2.5 border-2 border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-white rounded-lg font-medium transition-colors">
+                            Warning
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Icon Buttons -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Icon Buttons</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors">
+                            <i class="fas fa-download mr-2"></i> Download
+                        </button>
+                        <button class="px-6 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors">
+                            <i class="fas fa-check mr-2"></i> Approve
+                        </button>
+                        <button class="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors">
+                            <i class="fas fa-trash mr-2"></i> Delete
+                        </button>
+                        <button class="px-6 py-2.5 bg-purple-500 hover:bg-purple-600 text-white rounded-lg font-medium transition-colors">
+                            <i class="fas fa-share mr-2"></i> Share
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Button Sizes -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Button Sizes</h4>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors">
+                            Small
+                        </button>
+                        <button class="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors">
+                            Medium
+                        </button>
+                        <button class="px-8 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-lg font-medium transition-colors">
+                            Large
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Rounded Buttons -->
+                <div>
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Icon Only Buttons</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="w-10 h-10 bg-blue-500 hover:bg-blue-600 text-white rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                        <button class="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button class="w-10 h-10 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="w-10 h-10 bg-purple-500 hover:bg-purple-600 text-white rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-star"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Badges & Labels -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6" data-aos="fade-up" data-aos-delay="100">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Badges & Labels</h3>
+                
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Basic Badges</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded">Primary</span>
+                        <span class="px-3 py-1 bg-green-100 text-green-800 text-sm font-medium rounded">Success</span>
+                        <span class="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded">Danger</span>
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm font-medium rounded">Warning</span>
+                        <span class="px-3 py-1 bg-purple-100 text-purple-800 text-sm font-medium rounded">Info</span>
+                        <span class="px-3 py-1 bg-gray-100 text-gray-800 text-sm font-medium rounded">Default</span>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Rounded Badges</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-3 py-1 bg-blue-500 text-white text-sm font-medium rounded-full">New</span>
+                        <span class="px-3 py-1 bg-green-500 text-white text-sm font-medium rounded-full">Active</span>
+                        <span class="px-3 py-1 bg-red-500 text-white text-sm font-medium rounded-full">Closed</span>
+                        <span class="px-3 py-1 bg-yellow-500 text-white text-sm font-medium rounded-full">Pending</span>
+                        <span class="px-3 py-1 bg-purple-500 text-white text-sm font-medium rounded-full">Featured</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Badges with Icons</h4>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded flex items-center">
+                            <i class="fas fa-info-circle mr-1"></i> Info
+                        </span>
+                        <span class="px-3 py-1 bg-green-100 text-green-800 text-sm font-medium rounded flex items-center">
+                            <i class="fas fa-check-circle mr-1"></i> Verified
+                        </span>
+                        <span class="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded flex items-center">
+                            <i class="fas fa-exclamation-circle mr-1"></i> Error
+                        </span>
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm font-medium rounded flex items-center">
+                            <i class="fas fa-clock mr-1"></i> Waiting
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Alerts</h3>
+                
+                <div class="space-y-4">
+                    <!-- Success Alert -->
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+                            <div>
+                                <p class="font-medium text-green-800">Success!</p>
+                                <p class="text-sm text-green-700">Your data has been saved successfully.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Info Alert -->
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                        <div class="flex items-center">
+                            <i class="fas fa-info-circle text-blue-500 text-xl mr-3"></i>
+                            <div>
+                                <p class="font-medium text-blue-800">Information</p>
+                                <p class="text-sm text-blue-700">Please review your information before submitting.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Warning Alert -->
+                    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-triangle text-yellow-500 text-xl mr-3"></i>
+                            <div>
+                                <p class="font-medium text-yellow-800">Warning!</p>
+                                <p class="text-sm text-yellow-700">Your session will expire in 5 minutes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Error Alert -->
+                    <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded">
+                        <div class="flex items-center">
+                            <i class="fas fa-times-circle text-red-500 text-xl mr-3"></i>
+                            <div>
+                                <p class="font-medium text-red-800">Error!</p>
+                                <p class="text-sm text-red-700">Something went wrong. Please try again.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dismissible Alert -->
+                    <div class="bg-purple-50 border border-purple-200 p-4 rounded relative" id="dismissibleAlert">
+                        <button class="absolute top-2 right-2 text-purple-500 hover:text-purple-700" onclick="document.getElementById('dismissibleAlert').remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="flex items-center pr-8">
+                            <i class="fas fa-bell text-purple-500 text-xl mr-3"></i>
+                            <div>
+                                <p class="font-medium text-purple-800">New Update Available</p>
+                                <p class="text-sm text-purple-700">Version 2.0 is now available for download.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Cards</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Card 1 -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                        <div class="h-32 bg-gradient-to-r from-blue-400 to-blue-600"></div>
+                        <div class="p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">Card Title</h4>
+                            <p class="text-sm text-gray-600 mb-4">This is a simple card component with header image and content area.</p>
+                            <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                Learn More <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 2 -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                        <div class="h-32 bg-gradient-to-r from-purple-400 to-purple-600"></div>
+                        <div class="p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">Card Title</h4>
+                            <p class="text-sm text-gray-600 mb-4">Beautiful gradient header with clean content layout and action button.</p>
+                            <button class="text-purple-600 hover:text-purple-800 text-sm font-medium">
+                                Learn More <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 3 -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                        <div class="h-32 bg-gradient-to-r from-green-400 to-green-600"></div>
+                        <div class="p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">Card Title</h4>
+                            <p class="text-sm text-gray-600 mb-4">Responsive card design that works great on all screen sizes.</p>
+                            <button class="text-green-600 hover:text-green-800 text-sm font-medium">
+                                Learn More <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bars -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Progress Bars</h3>
+                
+                <div class="space-y-6">
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Progress</span>
+                            <span class="text-sm font-medium text-gray-700">75%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full progress-bar-animated" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Success</span>
+                            <span class="text-sm font-medium text-gray-700">100%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full progress-bar-animated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Warning</span>
+                            <span class="text-sm font-medium text-gray-700">50%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full progress-bar-animated" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Danger</span>
+                            <span class="text-sm font-medium text-gray-700">25%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-red-500 h-2 rounded-full progress-bar-animated" style="width: 25%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Different Sizes -->
+                    <div>
+                        <p class="text-sm font-medium text-gray-700 mb-3">Different Sizes</p>
+                        <div class="space-y-3">
+                            <div class="w-full bg-gray-200 rounded-full h-1">
+                                <div class="bg-purple-500 h-1 rounded-full" style="width: 60%"></div>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-purple-500 h-3 rounded-full" style="width: 60%"></div>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-4">
+                                <div class="bg-purple-500 h-4 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spinners & Loaders -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Spinners & Loaders</h3>
+                
+                <div class="flex flex-wrap gap-8 items-center">
+                    <div class="text-center">
+                        <div class="spinner w-8 h-8 border-4 border-blue-200 border-t-blue-500 rounded-full mb-2"></div>
+                        <p class="text-xs text-gray-600">Blue</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="spinner w-8 h-8 border-4 border-green-200 border-t-green-500 rounded-full mb-2"></div>
+                        <p class="text-xs text-gray-600">Green</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="spinner w-8 h-8 border-4 border-red-200 border-t-red-500 rounded-full mb-2"></div>
+                        <p class="text-xs text-gray-600">Red</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="spinner w-12 h-12 border-4 border-purple-200 border-t-purple-500 rounded-full mb-2"></div>
+                        <p class="text-xs text-gray-600">Large</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="pulse w-3 h-3 bg-blue-500 rounded-full mb-2"></div>
+                        <p class="text-xs text-gray-600">Pulse</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tooltips -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Tooltips</h3>
+                
+                <div class="flex flex-wrap gap-4">
+                    <div class="tooltip">
+                        <button class="px-4 py-2 bg-blue-500 text-white rounded-lg">
+                            Hover me
+                        </button>
+                        <span class="tooltip-text">Tooltip text</span>
+                    </div>
+                    <div class="tooltip">
+                        <button class="px-4 py-2 bg-green-500 text-white rounded-lg">
+                            Info
+                        </button>
+                        <span class="tooltip-text">More information</span>
+                    </div>
+                    <div class="tooltip">
+                        <button class="px-4 py-2 bg-purple-500 text-white rounded-lg">
+                            Help
+                        </button>
+                        <span class="tooltip-text">Get help here</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Trigger -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-6">Modal</h3>
+                
+                <button onclick="openModal()" class="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors">
+                    <i class="fas fa-external-link-alt mr-2"></i> Open Modal
+                </button>
+            </div>
+
+        </main>
+    </div>
+    
+    <!-- Modal -->
+    <div id="myModal" class="modal">
+        <div class="modal-content bg-white rounded-xl shadow-2xl max-w-md w-full mx-4">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold text-gray-900">Modal Title</h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <p class="text-gray-600 mb-4">This is a modal dialog. You can put any content here like forms, information, or confirmations.</p>
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded mb-4">
+                    <p class="text-sm text-blue-700">This is an important message inside the modal.</p>
+                </div>
+            </div>
+            <div class="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <button onclick="closeModal()" class="px-6 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg font-medium transition-colors">
+                    Cancel
+                </button>
+                <button onclick="closeModal()" class="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Sidebar Toggle
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const mainContent = document.getElementById('mainContent');
+        
+        hamburgerBtn.addEventListener('click', () => {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('desktop-hidden');
+                mainContent.classList.toggle('sidebar-hidden');
+            }
+        });
+        
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        });
+        
+        window.addEventListener('resize', () => {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (!isMobile) {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+            } else {
+                sidebar.classList.remove('desktop-hidden');
+                mainContent.classList.remove('sidebar-hidden');
+            }
+        });
+        
+        // Modal Functions
+        function openModal() {
+            document.getElementById('myModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('myModal').classList.remove('active');
+        }
+        
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('myModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
+
+    
+    <!-- AOS Animation Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- NProgress Loading Bar -->
+    <script src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
+    
+    <!-- Toastify Notifications -->
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        // Initialize AOS (Animate On Scroll)
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            offset: 100
+        });
+        
+        // NProgress - Show loading bar on page load
+        NProgress.start();
+        window.addEventListener('load', function() {
+            NProgress.done();
+        });
+        
+        // NProgress - Show on navigation
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.href && !this.href.includes('#')) {
+                    NProgress.start();
+                }
+            });
+        });
+    </script>

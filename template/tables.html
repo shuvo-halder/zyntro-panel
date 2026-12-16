@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tables - Panda Dashboard</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- AOS (Animate On Scroll) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- NProgress (Loading Bar) -->
+    <link rel="stylesheet" href="https://unpkg.com/nprogress@0.2.0/nprogress.css"/>
+    
+    <!-- Toastify (Notifications) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <!-- jQuery (required for DataTables) - Tier 2 -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    
+    <!-- DataTables - Tier 2 -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    
+    <style>
+        /* Custom NProgress styling */
+        #nprogress .bar {
+            background: linear-gradient(to right, #3b82f6, #8b5cf6) !important;
+            height: 3px !important;
+        }
+        
+        #nprogress .peg {
+            box-shadow: 0 0 10px #3b82f6, 0 0 5px #3b82f6 !important;
+        }
+        /* Custom styles for specific design requirements */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        /* Sidebar styles */
+        .sidebar {
+            background: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        /* Mobile styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+                width: 16rem !important;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+        }
+        
+        /* Desktop styles */
+        @media (min-width: 769px) {
+            .sidebar.desktop-hidden {
+                transform: translateX(-100%);
+            }
+            
+            .main-content.sidebar-hidden {
+                margin-left: 0 !important;
+                transition: margin-left 0.3s ease-in-out;
+            }
+            
+            .main-content {
+                transition: margin-left 0.3s ease-in-out;
+            }
+        }
+        
+        /* Menu item styles */
+        .menu-item {
+            transition: all 0.2s ease;
+        }
+        
+        .menu-item:hover {
+            background-color: #f3f4f6;
+            padding-left: 1.5rem;
+        }
+        
+        .menu-item.active {
+            background-color: #eff6ff;
+            border-left: 3px solid #3b82f6;
+        }
+        
+        /* Badge styles */
+        .badge-new {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        /* Status badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-inactive {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-approved {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        /* Table styles */
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        thead th {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        
+        thead th:hover {
+            background-color: #f9fafb;
+        }
+        
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+        
+        tbody tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        .sort-icon {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.3;
+        }
+        
+        thead th:hover .sort-icon {
+            opacity: 0.6;
+        }
+        
+        /* Checkbox styles */
+        .checkbox-custom {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Sidebar Overlay (for mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar w-64 h-screen fixed left-0 top-0 overflow-y-auto" id="sidebar">
+        <!-- User Profile Card -->
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center space-x-3">
+                <img src="https://ui-avatars.com/api/?name=Bessie+Cooper&background=3b82f6&color=fff&size=48" 
+                     alt="Bessie Cooper" 
+                     class="w-12 h-12 rounded-full">
+                <div>
+                    <h3 class="text-gray-900 font-semibold text-sm">Bessie Cooper</h3>
+                    <p class="text-gray-500 text-xs">Founder</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <nav class="p-4">
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Menu</h4>
+                <a href="index.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Components</h4>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-cube w-5"></i>
+                    <span class="text-sm">UI Elements</span>
+                    <i class="fas fa-chevron-right ml-auto text-xs"></i>
+                </a>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span class="text-sm">Forms</span>
+                    <span class="badge-new ml-auto text-xs text-white px-2 py-0.5 rounded-full">New</span>
+                </a>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-chart-pie w-5"></i>
+                    <span class="text-sm">Charts</span>
+                    <i class="fas fa-chevron-right ml-auto text-xs"></i>
+                </a>
+                
+                <a href="tables.html" class="menu-item active flex items-center space-x-3 px-3 py-2.5 text-blue-600 rounded-lg">
+                    <i class="fas fa-table w-5"></i>
+                    <span class="text-sm">Tables</span>
+                </a>
+                
+                <div class="submenu">
+                    <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                        <i class="fas fa-icons w-5"></i>
+                        <span class="text-sm">Icons</span>
+                        <i class="fas fa-chevron-down ml-auto text-xs"></i>
+                    </a>
+                    <div class="ml-8 mt-1 space-y-1">
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900 flex items-center">
+                            Sass 
+                            <span class="ml-2 w-2 h-2 bg-green-400 rounded-full"></span>
+                        </a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Sass</a>
+                    </div>
+                </div>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg mt-2">
+                    <i class="fas fa-map-marked-alt w-5"></i>
+                    <span class="text-sm">Maps</span>
+                    <span class="bg-red-500 ml-auto text-xs text-white px-2 py-0.5 rounded-full">New</span>
+                </a>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Extras</h4>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-layer-group w-5"></i>
+                    <span class="text-sm">Layouts</span>
+                    <i class="fas fa-chevron-right ml-auto text-xs"></i>
+                </a>
+                
+                <div class="ml-8 mt-1 space-y-1">
+                    <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                    <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Sass</a>
+                </div>
+                
+                <a href="blank-page.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg mt-2">
+                    <i class="fas fa-file w-5"></i>
+                    <span class="text-sm">Blank Page</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="md:ml-64 min-h-screen main-content" id="mainContent">
+        <!-- Top Navigation -->
+        <header class="bg-white shadow-sm sticky top-0 z-30">
+            <div class="flex items-center justify-between px-6 py-4">
+                <!-- Left: Logo and Hamburger -->
+                <div class="flex items-center space-x-4">
+                    <button id="hamburgerBtn" class="text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Center: Search Bar -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" 
+                               placeholder="Search" 
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Right: Icons and User Profile -->
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="far fa-user-circle text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="far fa-comment-dots text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 relative">
+                        <i class="far fa-bell text-xl"></i>
+                        <span class="absolute top-0 right-0 w-2 h-2 bg-green-500 rounded-full"></span>
+                    </button>
+                    <div class="flex items-center space-x-2 ml-4">
+                        <img src="https://ui-avatars.com/api/?name=Bessie+Cooper&background=3b82f6&color=fff&size=40" 
+                             alt="Bessie Cooper" 
+                             class="w-10 h-10 rounded-full">
+                        <div class="hidden lg:block">
+                            <p class="text-sm font-semibold text-gray-900">Bessie Cooper</p>
+                            <p class="text-xs text-gray-500">Founder</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Tables Content -->
+        <main class="p-6">
+            <!-- Breadcrumb -->
+            <div class="mb-6">
+                <nav class="flex" aria-label="Breadcrumb">
+                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                        <li class="inline-flex items-center">
+                            <a href="index.html" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600">
+                                <i class="fas fa-home mr-2"></i>
+                                Home
+                            </a>
+                        </li>
+                        <li>
+                            <div class="flex items-center">
+                                <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">Tables</span>
+                            </div>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+
+            <!-- Page Title -->
+            <div class="mb-8" data-aos="fade-down">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Tables</h2>
+                <p class="text-gray-600">Different table examples and variations</p>
+            </div>
+
+            <!-- Table 1: Basic User Table -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6" data-aos="fade-up">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">Users List</h3>
+                        <p class="text-sm text-gray-500 mt-1">A list of all users in your account</p>
+                    </div>
+                    <button class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Add User
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table id="usersTable" class="w-full display">
+                        <thead>
+                            <tr class="text-left text-sm text-gray-500 border-b">
+                                <th class="pb-3 font-medium">
+                                    <input type="checkbox" class="checkbox-custom">
+                                </th>
+                                <th class="pb-3 font-medium">Name</th>
+                                <th class="pb-3 font-medium">Email</th>
+                                <th class="pb-3 font-medium">Role</th>
+                                <th class="pb-3 font-medium">Status</th>
+                                <th class="pb-3 font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="border-b">
+                                <td class="py-4">
+                                    <input type="checkbox" class="checkbox-custom">
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="https://ui-avatars.com/api/?name=John+Doe&background=3b82f6&color=fff&size=40" 
+                                             class="w-10 h-10 rounded-full" alt="John Doe">
+                                        <span class="font-medium text-gray-900">John Doe</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">john.doe@example.com</td>
+                                <td class="py-4 text-gray-600">Admin</td>
+                                <td class="py-4">
+                                    <span class="status-badge status-active">Active</span>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-4">
+                                    <input type="checkbox" class="checkbox-custom">
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="https://ui-avatars.com/api/?name=Jane+Smith&background=10b981&color=fff&size=40" 
+                                             class="w-10 h-10 rounded-full" alt="Jane Smith">
+                                        <span class="font-medium text-gray-900">Jane Smith</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">jane.smith@example.com</td>
+                                <td class="py-4 text-gray-600">Editor</td>
+                                <td class="py-4">
+                                    <span class="status-badge status-active">Active</span>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-4">
+                                    <input type="checkbox" class="checkbox-custom">
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="https://ui-avatars.com/api/?name=Mike+Johnson&background=f59e0b&color=fff&size=40" 
+                                             class="w-10 h-10 rounded-full" alt="Mike Johnson">
+                                        <span class="font-medium text-gray-900">Mike Johnson</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">mike.johnson@example.com</td>
+                                <td class="py-4 text-gray-600">Viewer</td>
+                                <td class="py-4">
+                                    <span class="status-badge status-inactive">Inactive</span>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-4">
+                                    <input type="checkbox" class="checkbox-custom">
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="https://ui-avatars.com/api/?name=Sarah+Williams&background=8b5cf6&color=fff&size=40" 
+                                             class="w-10 h-10 rounded-full" alt="Sarah Williams">
+                                        <span class="font-medium text-gray-900">Sarah Williams</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">sarah.williams@example.com</td>
+                                <td class="py-4 text-gray-600">Editor</td>
+                                <td class="py-4">
+                                    <span class="status-badge status-active">Active</span>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-4">
+                                    <input type="checkbox" class="checkbox-custom">
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="https://ui-avatars.com/api/?name=Tom+Brown&background=ef4444&color=fff&size=40" 
+                                             class="w-10 h-10 rounded-full" alt="Tom Brown">
+                                        <span class="font-medium text-gray-900">Tom Brown</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">tom.brown@example.com</td>
+                                <td class="py-4 text-gray-600">Admin</td>
+                                <td class="py-4">
+                                    <span class="status-badge status-pending">Pending</span>
+                                </td>
+                                <td class="py-4">
+                                    <div class="flex space-x-2">
+                                        <button class="text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="text-red-600 hover:text-red-800">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="flex items-center justify-between mt-6 pt-4 border-t">
+                    <p class="text-sm text-gray-600">Showing 1 to 5 of 50 results</p>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50" disabled>
+                            Previous
+                        </button>
+                        <button class="px-3 py-1 bg-blue-500 text-white rounded-lg text-sm">1</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">2</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">3</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table 2: Orders Table -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">Recent Orders</h3>
+                        <p class="text-sm text-gray-500 mt-1">Track your recent customer orders</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="px-4 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg text-sm font-medium transition-colors">
+                            <i class="fas fa-filter mr-2"></i>Filter
+                        </button>
+                        <button class="px-4 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg text-sm font-medium transition-colors">
+                            <i class="fas fa-download mr-2"></i>Export
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table id="ordersTable" class="w-full display">
+                        <thead>
+                            <tr class="text-left text-sm text-gray-500 border-b">
+                                <th class="pb-3 font-medium">Order ID</th>
+                                <th class="pb-3 font-medium">Customer</th>
+                                <th class="pb-3 font-medium">Product</th>
+                                <th class="pb-3 font-medium">Date</th>
+                                <th class="pb-3 font-medium">Amount</th>
+                                <th class="pb-3 font-medium">Status</th>
+                                <th class="pb-3 font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="border-b">
+                                <td class="py-4">
+                                    <span class="font-mono text-blue-600">#ORD-001234</span>
+                                </td>
+                                <td class="py-4">
+                                    <div>
+                                        <p class="font-medium text-gray-900">Robert Fox</p>
+                                        <p class="text-xs text-gray-500">robert.fox@email.com</p>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">Wireless Headphones</td>
+                                <td class="py-4 text-gray-600">Dec 15, 2026</td>
+                                <td class="py-4">
+                                    <span class="font-semibold text-gray-900">$299.00</span>
+                                </td>
+                                <td class="py-4">
+                                    <span class="status-badge status-approved">Delivered</span>
+                                </td>
+                                <td class="py-4">
+                                    <button class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-4">
+                                    <span class="font-mono text-blue-600">#ORD-001235</span>
+                                </td>
+                                <td class="py-4">
+                                    <div>
+                                        <p class="font-medium text-gray-900">Emily Chen</p>
+                                        <p class="text-xs text-gray-500">emily.chen@email.com</p>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">Smart Watch Pro</td>
+                                <td class="py-4 text-gray-600">Dec 14, 2026</td>
+                                <td class="py-4">
+                                    <span class="font-semibold text-gray-900">$499.00</span>
+                                </td>
+                                <td class="py-4">
+                                    <span class="status-badge status-pending">Processing</span>
+                                </td>
+                                <td class="py-4">
+                                    <button class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-4">
+                                    <span class="font-mono text-blue-600">#ORD-001236</span>
+                                </td>
+                                <td class="py-4">
+                                    <div>
+                                        <p class="font-medium text-gray-900">David Martinez</p>
+                                        <p class="text-xs text-gray-500">david.m@email.com</p>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">Laptop Stand Aluminum</td>
+                                <td class="py-4 text-gray-600">Dec 13, 2026</td>
+                                <td class="py-4">
+                                    <span class="font-semibold text-gray-900">$89.00</span>
+                                </td>
+                                <td class="py-4">
+                                    <span class="status-badge status-approved">Delivered</span>
+                                </td>
+                                <td class="py-4">
+                                    <button class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-4">
+                                    <span class="font-mono text-blue-600">#ORD-001237</span>
+                                </td>
+                                <td class="py-4">
+                                    <div>
+                                        <p class="font-medium text-gray-900">Lisa Anderson</p>
+                                        <p class="text-xs text-gray-500">lisa.anderson@email.com</p>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">Mechanical Keyboard</td>
+                                <td class="py-4 text-gray-600">Dec 12, 2026</td>
+                                <td class="py-4">
+                                    <span class="font-semibold text-gray-900">$159.00</span>
+                                </td>
+                                <td class="py-4">
+                                    <span class="status-badge status-active">Shipped</span>
+                                </td>
+                                <td class="py-4">
+                                    <button class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-4">
+                                    <span class="font-mono text-blue-600">#ORD-001238</span>
+                                </td>
+                                <td class="py-4">
+                                    <div>
+                                        <p class="font-medium text-gray-900">James Wilson</p>
+                                        <p class="text-xs text-gray-500">james.w@email.com</p>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-gray-600">USB-C Hub 7-in-1</td>
+                                <td class="py-4 text-gray-600">Dec 11, 2026</td>
+                                <td class="py-4">
+                                    <span class="font-semibold text-gray-900">$45.00</span>
+                                </td>
+                                <td class="py-4">
+                                    <span class="status-badge status-inactive">Cancelled</span>
+                                </td>
+                                <td class="py-4">
+                                    <button class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table 3: Striped Table with Search -->
+            <div class="bg-white rounded-xl shadow-sm p-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">Products Inventory</h3>
+                        <p class="text-sm text-gray-500 mt-1">Manage your product stock levels</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 flex space-x-2">
+                        <div class="relative">
+                            <input type="text" 
+                                   placeholder="Search products..." 
+                                   class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                        </div>
+                        <button class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Add
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table id="productsTable" class="w-full display">
+                        <thead>
+                            <tr class="text-left text-sm text-gray-500 border-b bg-gray-50">
+                                <th class="py-3 px-4 font-medium">Product Name</th>
+                                <th class="py-3 px-4 font-medium">SKU</th>
+                                <th class="py-3 px-4 font-medium">Category</th>
+                                <th class="py-3 px-4 font-medium">Stock</th>
+                                <th class="py-3 px-4 font-medium">Price</th>
+                                <th class="py-3 px-4 font-medium">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-laptop text-blue-600"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-900">MacBook Pro 16"</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-gray-600">MBP-16-2026</td>
+                                <td class="py-4 px-4 text-gray-600">Laptops</td>
+                                <td class="py-4 px-4">
+                                    <span class="font-medium text-gray-900">45 units</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="font-semibold text-gray-900">$2,499</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="status-badge status-active">In Stock</span>
+                                </td>
+                            </tr>
+                            <tr class="border-b bg-gray-50">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-mobile-alt text-purple-600"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-900">iPhone 15 Pro Max</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-gray-600">IPH-15-PM</td>
+                                <td class="py-4 px-4 text-gray-600">Phones</td>
+                                <td class="py-4 px-4">
+                                    <span class="font-medium text-gray-900">12 units</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="font-semibold text-gray-900">$1,199</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="status-badge status-pending">Low Stock</span>
+                                </td>
+                            </tr>
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-headphones text-green-600"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-900">AirPods Pro 2</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-gray-600">APP-2-2026</td>
+                                <td class="py-4 px-4 text-gray-600">Audio</td>
+                                <td class="py-4 px-4">
+                                    <span class="font-medium text-gray-900">89 units</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="font-semibold text-gray-900">$249</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="status-badge status-active">In Stock</span>
+                                </td>
+                            </tr>
+                            <tr class="border-b bg-gray-50">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-tablet-alt text-yellow-600"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-900">iPad Air M2</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-gray-600">IPA-M2-2026</td>
+                                <td class="py-4 px-4 text-gray-600">Tablets</td>
+                                <td class="py-4 px-4">
+                                    <span class="font-medium text-gray-900">28 units</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="font-semibold text-gray-900">$599</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="status-badge status-active">In Stock</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-watch text-red-600"></i>
+                                        </div>
+                                        <span class="font-medium text-gray-900">Apple Watch Series 9</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-gray-600">AW-S9-2026</td>
+                                <td class="py-4 px-4 text-gray-600">Wearables</td>
+                                <td class="py-4 px-4">
+                                    <span class="font-medium text-gray-900">0 units</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="font-semibold text-gray-900">$399</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="status-badge status-inactive">Out of Stock</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    
+    <script>
+        // Sidebar Toggle for Mobile and Desktop
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const mainContent = document.getElementById('mainContent');
+        
+        hamburgerBtn.addEventListener('click', () => {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                // Mobile behavior: toggle overlay sidebar
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+            } else {
+                // Desktop behavior: toggle sidebar and adjust content
+                sidebar.classList.toggle('desktop-hidden');
+                mainContent.classList.toggle('sidebar-hidden');
+            }
+        });
+        
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (!isMobile) {
+                // If resizing to desktop, remove mobile classes
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+            } else {
+                // If resizing to mobile, remove desktop classes
+                sidebar.classList.remove('desktop-hidden');
+                mainContent.classList.remove('sidebar-hidden');
+            }
+        });
+    </script>
+    
+    <!-- AOS Animation Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- NProgress Loading Bar -->
+    <script src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
+    
+    <!-- Toastify Notifications -->
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        // Initialize AOS (Animate On Scroll)
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            offset: 100
+        });
+        
+        // NProgress - Show loading bar on page load
+        NProgress.start();
+        window.addEventListener('load', function() {
+            NProgress.done();
+        });
+        
+        // NProgress - Show on navigation
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.href && !this.href.includes('#')) {
+                    NProgress.start();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+        
+        // ========================================
+        // TIER 2: DataTables Initialization
+        // ========================================
+        
+        $(document).ready(function() {
+            // Initialize all three tables with DataTables
+            const tableConfig = {
+                pageLength: 10,
+                ordering: true,
+                searching: true,
+                lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+                language: {
+                    search: "Search:",
+                    lengthMenu: "Show _MENU_ entries",
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                    infoEmpty: "Showing 0 to 0 of 0 entries",
+                    infoFiltered: "(filtered from _TOTAL_ total entries)",
+                    paginate: {
+                        first: "First",
+                        last: "Last",
+                        next: "Next",
+                        previous: "Previous"
+                    }
+                },
+                dom: '<"flex flex-col md:flex-row justify-between items-center mb-4"lf>rt<"flex flex-col md:flex-row justify-between items-center mt-4"ip>'
+            };
+            
+            // Initialize each table
+            $('#usersTable').DataTable(tableConfig);
+            $('#ordersTable').DataTable(tableConfig);
+            $('#productsTable').DataTable(tableConfig);
+            
+            // Show success notification after DataTables initialized
+            setTimeout(() => {
+                Toastify({
+                    text: "✨ Tables are now searchable and sortable!",
+                    duration: 3000,
+                    gravity: "top",
+                    position: "right",
+                    style: {
+                        background: "linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)",
+                    }
+                }).showToast();
+            }, 1000);
+        });

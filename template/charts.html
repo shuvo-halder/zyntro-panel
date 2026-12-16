@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charts - Panda Dashboard</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- AOS (Animate On Scroll) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- NProgress (Loading Bar) -->
+    <link rel="stylesheet" href="https://unpkg.com/nprogress@0.2.0/nprogress.css"/>
+    
+    <!-- Toastify (Notifications) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <style>
+        /* Custom NProgress styling */
+        #nprogress .bar {
+            background: linear-gradient(to right, #3b82f6, #8b5cf6) !important;
+            height: 3px !important;
+        }
+        
+        #nprogress .peg {
+            box-shadow: 0 0 10px #3b82f6, 0 0 5px #3b82f6 !important;
+        }
+        /* Custom styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        /* Sidebar styles */
+        .sidebar {
+            background: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        /* Mobile styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+                width: 16rem !important;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+        }
+        
+        /* Desktop styles */
+        @media (min-width: 769px) {
+            .sidebar.desktop-hidden {
+                transform: translateX(-100%);
+            }
+            
+            .main-content.sidebar-hidden {
+                margin-left: 0 !important;
+                transition: margin-left 0.3s ease-in-out;
+            }
+            
+            .main-content {
+                transition: margin-left 0.3s ease-in-out;
+            }
+        }
+        
+        /* Menu item styles */
+        .menu-item {
+            transition: all 0.2s ease;
+        }
+        
+        .menu-item:hover {
+            background-color: #f3f4f6;
+            padding-left: 1.5rem;
+        }
+        
+        .menu-item.active {
+            background-color: #eff6ff;
+            border-left: 3px solid #3b82f6;
+        }
+        
+        /* Badge styles */
+        .badge-new {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        /* Chart container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    
+    <!-- Sidebar Overlay (for mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar w-64 h-screen fixed left-0 top-0 overflow-y-auto" id="sidebar">
+        <!-- User Profile Card -->
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center space-x-3">
+                <img src="https://ui-avatars.com/api/?name=Bessie+Cooper&background=3b82f6&color=fff&size=48" 
+                     alt="Bessie Cooper" 
+                     class="w-12 h-12 rounded-full">
+                <div>
+                    <h3 class="text-gray-900 font-semibold text-sm">Bessie Cooper</h3>
+                    <p class="text-gray-500 text-xs">Founder</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <nav class="p-4">
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Menu</h4>
+                <a href="index.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-th-large w-5"></i>
+                    <span class="text-sm">Dashboard</span>
+                </a>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Components</h4>
+                
+                <a href="ui-elements.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-cube w-5"></i>
+                    <span class="text-sm">UI Elements</span>
+                </a>
+                
+                <a href="forms.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span class="text-sm">Forms</span>
+                    <span class="badge-new ml-auto text-xs text-white px-2 py-0.5 rounded-full">New</span>
+                </a>
+                
+                <a href="charts.html" class="menu-item active flex items-center space-x-3 px-3 py-2.5 text-blue-600 rounded-lg">
+                    <i class="fas fa-chart-pie w-5"></i>
+                    <span class="text-sm">Charts</span>
+                </a>
+                
+                <a href="tables.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-table w-5"></i>
+                    <span class="text-sm">Tables</span>
+                </a>
+                
+                <div class="submenu">
+                    <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                        <i class="fas fa-icons w-5"></i>
+                        <span class="text-sm">Icons</span>
+                        <i class="fas fa-chevron-down ml-auto text-xs"></i>
+                    </a>
+                    <div class="ml-8 mt-1 space-y-1">
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900 flex items-center">
+                            Sass 
+                            <span class="ml-2 w-2 h-2 bg-green-400 rounded-full"></span>
+                        </a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                        <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Sass</a>
+                    </div>
+                </div>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg mt-2">
+                    <i class="fas fa-map-marked-alt w-5"></i>
+                    <span class="text-sm">Maps</span>
+                    <span class="bg-red-500 ml-auto text-xs text-white px-2 py-0.5 rounded-full">New</span>
+                </a>
+            </div>
+            
+            <div class="mb-6">
+                <h4 class="text-gray-400 text-xs uppercase font-semibold mb-3 px-3">Extras</h4>
+                
+                <a href="#" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg">
+                    <i class="fas fa-layer-group w-5"></i>
+                    <span class="text-sm">Layouts</span>
+                    <i class="fas fa-chevron-right ml-auto text-xs"></i>
+                </a>
+                
+                <div class="ml-8 mt-1 space-y-1">
+                    <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Finance</a>
+                    <a href="#" class="block px-3 py-2 text-gray-500 text-sm hover:text-gray-900">Sass</a>
+                </div>
+                
+                <a href="blank-page.html" class="menu-item flex items-center space-x-3 px-3 py-2.5 text-gray-700 rounded-lg mt-2">
+                    <i class="fas fa-file w-5"></i>
+                    <span class="text-sm">Blank Page</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="md:ml-64 min-h-screen main-content" id="mainContent">
+        <!-- Top Navigation -->
+        <header class="bg-white shadow-sm sticky top-0 z-30">
+            <div class="flex items-center justify-between px-6 py-4">
+                <!-- Left: Hamburger -->
+                <div class="flex items-center space-x-4">
+                    <button id="hamburgerBtn" class="text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Center: Search Bar -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" 
+                               placeholder="Search" 
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Right: Icons and User Profile -->
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="far fa-user-circle text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="far fa-comment-dots text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 hidden md:block">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 relative">
+                        <i class="far fa-bell text-xl"></i>
+                        <span class="absolute top-0 right-0 w-2 h-2 bg-green-500 rounded-full"></span>
+                    </button>
+                    <div class="flex items-center space-x-2 ml-4">
+                        <img src="https://ui-avatars.com/api/?name=Bessie+Cooper&background=3b82f6&color=fff&size=40" 
+                             alt="Bessie Cooper" 
+                             class="w-10 h-10 rounded-full">
+                        <div class="hidden lg:block">
+                            <p class="text-sm font-semibold text-gray-900">Bessie Cooper</p>
+                            <p class="text-xs text-gray-500">Founder</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Charts Content -->
+        <main class="p-6">
+            <!-- Breadcrumb -->
+            <div class="mb-6">
+                <nav class="flex" aria-label="Breadcrumb">
+                    <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                        <li class="inline-flex items-center">
+                            <a href="index.html" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600">
+                                <i class="fas fa-home mr-2"></i>
+                                Home
+                            </a>
+                        </li>
+                        <li>
+                            <div class="flex items-center">
+                                <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                                <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">Charts</span>
+                            </div>
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+
+            <!-- Page Title -->
+            <div class="mb-8" data-aos="fade-down">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Charts</h2>
+                <p class="text-gray-600">Beautiful data visualizations powered by Chart.js</p>
+            </div>
+
+            <!-- Line Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Line Chart 1 -->
+                <div class="bg-white rounded-xl shadow-sm p-6" data-aos="fade-right">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Monthly Sales</h3>
+                            <p class="text-sm text-gray-500">January - December 2026</p>
+                        </div>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lineChart1"></canvas>
+                    </div>
+                </div>
+
+                <!-- Line Chart 2 -->
+                <div class="bg-white rounded-xl shadow-sm p-6" data-aos="fade-left">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Website Traffic</h3>
+                            <p class="text-sm text-gray-500">Last 7 days</p>
+                        </div>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="lineChart2"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Bar Chart 1 -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Product Sales</h3>
+                            <p class="text-sm text-gray-500">Top 5 products this month</p>
+                        </div>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="barChart1"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bar Chart 2 - Stacked -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Revenue vs Expenses</h3>
+                            <p class="text-sm text-gray-500">Quarterly comparison</p>
+                        </div>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="barChart2"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie & Doughnut Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Pie Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Market Share</h3>
+                            <p class="text-sm text-gray-500">By category</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart 1 -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Device Usage</h3>
+                            <p class="text-sm text-gray-500">User statistics</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="doughnutChart1"></canvas>
+                    </div>
+                </div>
+
+                <!-- Doughnut Chart 2 -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Status Overview</h3>
+                            <p class="text-sm text-gray-500">Project status</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="doughnutChart2"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Polar & Radar Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Radar Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Performance Metrics</h3>
+                            <p class="text-sm text-gray-500">Team comparison</p>
+                        </div>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Polar Area Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Regional Sales</h3>
+                            <p class="text-sm text-gray-500">By region</p>
+                        </div>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="polarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mixed Chart -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">Mixed Chart - Revenue & Orders</h3>
+                        <p class="text-sm text-gray-500">Combined line and bar chart</p>
+                    </div>
+                    <button class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="mixedChart"></canvas>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    
+    <script>
+        // Sidebar Toggle
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const mainContent = document.getElementById('mainContent');
+        
+        hamburgerBtn.addEventListener('click', () => {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                sidebar.classList.toggle('active');
+                sidebarOverlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('desktop-hidden');
+                mainContent.classList.toggle('sidebar-hidden');
+            }
+        });
+        
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        });
+        
+        window.addEventListener('resize', () => {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (!isMobile) {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+            } else {
+                sidebar.classList.remove('desktop-hidden');
+                mainContent.classList.remove('sidebar-hidden');
+            }
+        });
+        
+        // Chart.js Configurations
+        
+        // Line Chart 1 - Monthly Sales
+        const lineChart1 = new Chart(document.getElementById('lineChart1'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Sales',
+                    data: [12, 19, 15, 25, 22, 30, 28, 35, 32, 38, 42, 45],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#3b82f6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f3f4f6'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Line Chart 2 - Website Traffic
+        const lineChart2 = new Chart(document.getElementById('lineChart2'), {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Visitors',
+                        data: [650, 590, 800, 810, 560, 550, 400],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Page Views',
+                        data: [1200, 1100, 1500, 1400, 1000, 900, 700],
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f3f4f6'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Bar Chart 1 - Product Sales
+        const barChart1 = new Chart(document.getElementById('barChart1'), {
+            type: 'bar',
+            data: {
+                labels: ['Product A', 'Product B', 'Product C', 'Product D', 'Product E'],
+                datasets: [{
+                    label: 'Sales',
+                    data: [65, 59, 80, 81, 56],
+                    backgroundColor: [
+                        '#3b82f6',
+                        '#10b981',
+                        '#f59e0b',
+                        '#ef4444',
+                        '#8b5cf6'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f3f4f6'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Bar Chart 2 - Stacked
+        const barChart2 = new Chart(document.getElementById('barChart2'), {
+            type: 'bar',
+            data: {
+                labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                datasets: [
+                    {
+                        label: 'Revenue',
+                        data: [45000, 52000, 48000, 60000],
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Expenses',
+                        data: [30000, 35000, 32000, 38000],
+                        backgroundColor: '#ef4444',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f3f4f6'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Pie Chart
+        const pieChart = new Chart(document.getElementById('pieChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Electronics', 'Clothing', 'Food', 'Books', 'Other'],
+                datasets: [{
+                    data: [35, 25, 20, 15, 5],
+                    backgroundColor: [
+                        '#3b82f6',
+                        '#10b981',
+                        '#f59e0b',
+                        '#8b5cf6',
+                        '#6b7280'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        // Doughnut Chart 1
+        const doughnutChart1 = new Chart(document.getElementById('doughnutChart1'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Desktop', 'Mobile', 'Tablet'],
+                datasets: [{
+                    data: [55, 35, 10],
+                    backgroundColor: [
+                        '#3b82f6',
+                        '#10b981',
+                        '#f59e0b'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+        
+        // Doughnut Chart 2
+        const doughnutChart2 = new Chart(document.getElementById('doughnutChart2'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'In Progress', 'Pending', 'Cancelled'],
+                datasets: [{
+                    data: [45, 30, 20, 5],
+                    backgroundColor: [
+                        '#10b981',
+                        '#3b82f6',
+                        '#f59e0b',
+                        '#ef4444'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+        
+        // Radar Chart
+        const radarChart = new Chart(document.getElementById('radarChart'), {
+            type: 'radar',
+            data: {
+                labels: ['Speed', 'Quality', 'Innovation', 'Teamwork', 'Communication'],
+                datasets: [
+                    {
+                        label: 'Team A',
+                        data: [85, 90, 75, 80, 85],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)'
+                    },
+                    {
+                        label: 'Team B',
+                        data: [75, 85, 90, 85, 80],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+        
+        // Polar Area Chart
+        const polarChart = new Chart(document.getElementById('polarChart'), {
+            type: 'polarArea',
+            data: {
+                labels: ['North', 'South', 'East', 'West', 'Central'],
+                datasets: [{
+                    data: [30, 25, 35, 20, 28],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.6)',
+                        'rgba(16, 185, 129, 0.6)',
+                        'rgba(245, 158, 11, 0.6)',
+                        'rgba(239, 68, 68, 0.6)',
+                        'rgba(139, 92, 246, 0.6)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        // Mixed Chart
+        const mixedChart = new Chart(document.getElementById('mixedChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Orders',
+                        data: [120, 150, 180, 170, 200, 220],
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                        borderRadius: 6,
+                        yAxisID: 'y'
+                    },
+                    {
+                        type: 'line',
+                        label: 'Revenue ($)',
+                        data: [15000, 18000, 22000, 21000, 25000, 28000],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end'
+                    }
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f3f4f6'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        beginAtZero: true,
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
+    
+    <!-- AOS Animation Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- NProgress Loading Bar -->
+    <script src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
+    
+    <!-- Toastify Notifications -->
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        // Initialize AOS (Animate On Scroll)
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            offset: 100
+        });
+        
+        // NProgress - Show loading bar on page load
+        NProgress.start();
+        window.addEventListener('load', function() {
+            NProgress.done();
+        });
+        
+        // NProgress - Show on navigation
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.href && !this.href.includes('#')) {
+                    NProgress.start();
+                }
+            });
+        });
+    </script>

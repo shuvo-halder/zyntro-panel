@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Navigation - All Pages</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+    <div class="container mx-auto px-4 py-12">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-gray-900 mb-4">Dashboard UI Template</h1>
+            <p class="text-xl text-gray-600 mb-2">Professional, Responsive, Modern</p>
+            <p class="text-gray-500">Built with Tailwind CSS, Chart.js & Font Awesome</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white rounded-xl p-6 shadow-lg text-center">
+                <div class="text-4xl text-blue-500 mb-2">8</div>
+                <div class="text-gray-600 font-medium">Total Pages</div>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-lg text-center">
+                <div class="text-4xl text-green-500 mb-2">10+</div>
+                <div class="text-gray-600 font-medium">Chart Types</div>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-lg text-center">
+                <div class="text-4xl text-purple-500 mb-2">50+</div>
+                <div class="text-gray-600 font-medium">Components</div>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-lg text-center">
+                <div class="text-4xl text-orange-500 mb-2">100%</div>
+                <div class="text-gray-600 font-medium">Responsive</div>
+            </div>
+        </div>
+
+        <!-- Pages Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            <!-- Dashboard -->
+            <a href="index.html" class="card-hover bg-white rounded-2xl overflow-hidden shadow-lg">
+                <div class="h-40 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                    <i class="fas fa-th-large text-white text-6xl"></i>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Dashboard</h3>
+                    <p class="text-gray-600 text-sm mb-4">Main dashboard with charts, stats, and project table</p>
+                    <div class="flex items-center text-blue-600 font-medium">
+                        <span>View Page</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- UI Elements -->
+            <a href="ui-elements.html" class="card-hover bg-white rounded-2xl overflow-hidden shadow-lg">
+                <div class="h-40 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
+                    <i class="fas fa-cube text-white text-6xl"></i>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">UI Elements</h3>
+                    <p class="text-gray-600 text-sm mb-4">Buttons, badges, alerts, cards, progress bars, modals</p>
+                    <div class="flex items-center text-purple-600 font-medium">
+                        <span>View Page</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Forms -->
+            <a href="forms.html" class="card-hover bg-white rounded-2xl overflow-hidden shadow-lg">
+                <div class="h-40 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+                    <i class="fas fa-file-alt text-white text-6xl"></i>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Forms</h3>
+                    <p class="text-gray-600 text-sm mb-4">Input fields, checkboxes, toggles, file upload, sliders</p>
+                    <div class="flex items-center text-green-600 font-medium">
+                        <span>View Page</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Tables -->
+            <a href="tables.html" class="card-hover bg-white rounded-2xl overflow-hidden shadow-lg">
+                <div class="h-40 bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
+                    <i class="fas fa-table text-white text-6xl"></i>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Tables</h3>
+                    <p class="text-gray-600 text-sm mb-4">Users, orders, products with sorting and pagination</p>
+                    <div class="flex items-center text-orange-600 font-medium">
+                        <span>View Page</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Charts -->
+            <a href="charts.html" class="card-hover bg-white rounded-2xl overflow-hidden shadow-lg">
+                <div class="h-40 bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center">
+                    <i class="fas fa-chart-pie text-white text-6xl"></i>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Charts</h3>
+                    <p class="text-gray-600 text-sm mb-4">Line, bar, pie, doughnut, radar, polar, mixed charts</p>
+                    <div class="flex items-center text-pink-600 font-medium">
+                        <span>View Page</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Blank Page -->
+            <a href="blank-page.html" class="card-hover bg-white rounded-2xl overflow-hidden shadow-lg">
+                <div class="h-40 bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
+                    <i class="fas fa-file text-white text-6xl"></i>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Blank Page</h3>
+                    <p class="text-gray-600 text-sm mb-4">Empty template ready for your custom content</p>
+                    <div class="flex items-center text-gray-600 font-medium">
+                        <span>View Page</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Features -->
+        <div class="bg-white rounded-2xl p-8 shadow-lg mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Key Features</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-mobile-alt text-blue-600 text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Fully Responsive</h4>
+                    <p class="text-sm text-gray-600">Works on mobile, tablet, and desktop</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-paint-brush text-green-600 text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Modern Design</h4>
+                    <p class="text-sm text-gray-600">Clean and professional interface</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-code text-purple-600 text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Easy to Customize</h4>
+                    <p class="text-sm text-gray-600">Single file per page, well-organized</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-rocket text-orange-600 text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">No Build Required</h4>
+                    <p class="text-sm text-gray-600">Pure HTML, CSS, JS - just open and use</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology Stack -->
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 shadow-lg text-white text-center mb-12">
+            <h2 class="text-3xl font-bold mb-6">Technology Stack</h2>
+            <div class="flex flex-wrap justify-center gap-6">
+                <div class="bg-white bg-opacity-20 rounded-lg px-6 py-3">
+                    <i class="fas fa-wind text-2xl mb-2"></i>
+                    <div class="font-semibold">Tailwind CSS</div>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg px-6 py-3">
+                    <i class="fas fa-chart-bar text-2xl mb-2"></i>
+                    <div class="font-semibold">Chart.js</div>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg px-6 py-3">
+                    <i class="fas fa-font text-2xl mb-2"></i>
+                    <div class="font-semibold">Font Awesome</div>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg px-6 py-3">
+                    <i class="fas fa-code text-2xl mb-2"></i>
+                    <div class="font-semibold">Vanilla JS</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Authentication Pages -->
+        <div class="bg-white rounded-2xl p-8 shadow-lg mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Authentication Pages</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Login Page -->
+                <a href="login.html" class="card-hover border-2 border-blue-200 rounded-xl overflow-hidden hover:border-blue-400">
+                    <div class="h-32 bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                        <i class="fas fa-sign-in-alt text-white text-5xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Login Page</h3>
+                        <p class="text-gray-600 text-sm mb-4">Beautiful login form with social auth options</p>
+                        <div class="flex items-center text-blue-600 font-medium">
+                            <span>View Page</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </a>
+                
+                <!-- Register Page -->
+                <a href="register.html" class="card-hover border-2 border-purple-200 rounded-xl overflow-hidden hover:border-purple-400">
+                    <div class="h-32 bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
+                        <i class="fas fa-user-plus text-white text-5xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Register Page</h3>
+                        <p class="text-gray-600 text-sm mb-4">Sign-up form with password strength indicator</p>
+                        <div class="flex items-center text-purple-600 font-medium">
+                            <span>View Page</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Technology Stack -->
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 shadow-lg text-white text-center">
+            <h2 class="text-3xl font-bold mb-6">Technology Stack</h2>
+            <div class="flex flex-wrap justify-center gap-6">
+                <div class="bg-white bg-opacity-20 rounded-lg px-6 py-3">
+                    <i class="fas fa-wind text-2xl mb-2"></i>
+                    <div class="font-semibold">Tailwind CSS</div>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg px-6 py-3">
+                    <i class="fas fa-chart-bar text-2xl mb-2"></i>
+                    <div class="font-semibold">Chart.js</div>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg px-6 py-3">
+                    <i class="fas fa-font text-2xl mb-2"></i>
+                    <div class="font-semibold">Font Awesome</div>
+                </div>
+                <div class="bg-white bg-opacity-20 rounded-lg px-6 py-3">
+                    <i class="fas fa-code text-2xl mb-2"></i>
+                    <div class="font-semibold">Vanilla JS</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-12 text-gray-600">
+            <p class="mb-2">Dashboard UI Template v1.0</p>
+            <p class="text-sm">Ready for production • Free to use • No attribution required</p>
+        </div>
+    </div>
+</body>
+</html>
