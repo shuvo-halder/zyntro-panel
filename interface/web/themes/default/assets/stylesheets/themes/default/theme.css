@@ -471,7 +471,7 @@ border-bottom-color: #d3d7da; } }
 
 @media screen and (max-width: 860px) {
 	[data-theme="dark"] #main-navigation a {
-		border-right-color: #d3d7da;
-		border-bottom-color: #d3d7da;
+		border-right-color: #475569;
+		border-bottom-color: #475569;
 	}
 }

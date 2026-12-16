@@ -1,6 +1,8 @@
+<tmpl_if name="has_databasequota">
 <div class="zyntro-quota-summary">
 	<canvas id="dbquotaSummaryChart" height="180"></canvas>
 </div>
+</tmpl_if>
 <div class='table-wrapper'>
 	<table class='table'>
 	  <caption>{tmpl_var name='databasequota_txt'}</caption>
@@ -36,6 +38,7 @@
     </tfoot>
   </table>
 </div>
+<tmpl_if name="has_databasequota">
 <script>
 (function() {
 	var el = document.getElementById('dbquotaSummaryChart');
@@ -47,7 +50,6 @@
 	used.push({tmpl_var name="used_percentage"});
 	colors.push(palette[(labels.length - 1) % palette.length]);
 	</tmpl_loop>
-	if (labels.length === 0) { el.parentNode.style.display = 'none'; return; }
 	var instance = null;
 	function build() {
 		if (instance) instance.destroy();
@@ -76,3 +78,4 @@
 	window.addEventListener('zyntro-theme-change', build);
 })();
 </script>
+</tmpl_if>

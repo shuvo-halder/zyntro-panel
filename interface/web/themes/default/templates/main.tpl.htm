@@ -197,6 +197,7 @@
       if (!thead || !tbody) return;
       var headers = thead.querySelectorAll('th');
       headers.forEach(function(th, colIdx) {
+        if (!th.textContent || !th.textContent.trim() || th.textContent.trim() === ' ') return;
         th.style.cursor = 'pointer';
         th.style.userSelect = 'none';
         th.addEventListener('click', function() {

@@ -38,6 +38,7 @@ class dashlet_databasequota {
 			$databases = $app->functions->htmlentities($databases);
 			$tpl->setloop('databasequota', $databases);
 			$tpl->setVar('total_used', $app->functions->formatBytes($total_used, 0));
+			$tpl->setVar('has_databasequota', 'y');
 
 			return $tpl->grab();
 		}
