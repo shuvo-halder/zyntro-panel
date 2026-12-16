@@ -21,7 +21,20 @@ Zyntro Panel replaces ISPConfig's default dashboard with a clean, modern interfa
 
 ## Screenshots
 
-> _Coming soon_
+### Light Mode Dashboard
+![Light Mode Dashboard](docs/screenshots/dashboard-light.png)
+
+### Dark Mode Dashboard
+![Dark Mode Dashboard](docs/screenshots/dashboard-dark.png)
+
+### System Metrics Charts
+![System Metrics](docs/screenshots/metrics-charts.png)
+
+### Quota Visualizations
+![Quota Charts](docs/screenshots/quota-charts.png)
+
+### Dark Mode Navigation
+![Dark Mode Nav](docs/screenshots/dark-mode-nav.png)
 
 ## Installation
 
