@@ -33,13 +33,16 @@
         <th>{tmpl_var name='total_used'}</th>
         <th colspan="2"></th>
       </tr>
-    <tfoot>
+    </tfoot>
   </table>
 </div>
 <script>
 (function() {
 	var el = document.getElementById('dbquotaSummaryChart');
 	if (!el) return;
+	var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+	var gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+	var tickColor = isDark ? '#94a3b8' : '#64748b';
 	var labels = [], used = [], colors = [];
 	var palette = ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#06b6d4','#ec4899','#6366f1'];
 	<tmpl_loop name='databasequota'>
@@ -56,12 +59,12 @@
 			responsive: true,
 			maintainAspectRatio: false,
 			scales: {
-				x: { max: 100, ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' } },
-				y: { ticks: { font: { size: 11 } }, grid: { display: false } }
+				x: { max: 100, ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 }, color: tickColor }, grid: { color: gridColor } },
+				y: { ticks: { font: { size: 11 }, color: tickColor }, grid: { display: false } }
 			},
 			plugins: {
 				legend: { display: false },
-				tooltip: { backgroundColor: 'rgba(15,23,42,0.85)', cornerRadius: 6, callbacks: { label: function(c) { return c.parsed.x + '% used'; } } }
+				tooltip: { backgroundColor: isDark ? 'rgba(30,41,59,0.95)' : 'rgba(15,23,42,0.85)', cornerRadius: 6, callbacks: { label: function(c) { return c.parsed.x + '% used'; } } }
 			}
 		}
 	});

@@ -240,20 +240,26 @@ else {
 	$limit_to_client_id = $_SESSION['s']['user']['client_id'];
 }
 
-/* Fill the left column */
+/* Fill the left column — skip dashlets that return empty output */
 $leftcol = array();
 foreach($leftcol_dashlets as $name) {
 	if(isset($dashlet_list[$name])) {
-		$leftcol[]['content'] = $dashlet_list[$name]->show($limit_to_client_id);
+		$html = $dashlet_list[$name]->show($limit_to_client_id);
+		if($html !== null && $html !== '' && trim($html) !== '') {
+			$leftcol[]['content'] = $html;
+		}
 	}
 }
 $app->tpl->setloop('leftcol', $leftcol);
 
-/* Fill the right columnn */
+/* Fill the right column — skip dashlets that return empty output */
 $rightcol = array();
 foreach($rightcol_dashlets as $name) {
 	if(isset($dashlet_list[$name])) {
-		$rightcol[]['content'] = $dashlet_list[$name]->show($limit_to_client_id);
+		$html = $dashlet_list[$name]->show($limit_to_client_id);
+		if($html !== null && $html !== '' && trim($html) !== '') {
+			$rightcol[]['content'] = $html;
+		}
 	}
 }
 $app->tpl->setloop('rightcol', $rightcol);
