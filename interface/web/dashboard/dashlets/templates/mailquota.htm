@@ -1,3 +1,8 @@
+<tmpl_if name="has_mailquota">
+<div class="zyntro-quota-summary">
+	<canvas id="mailquotaSummaryChart" height="180"></canvas>
+</div>
+</tmpl_if>
 <div class='table-wrapper'>
 	<table class='table'>
 	  <caption>{tmpl_var name='mailquota_txt'}</caption>
@@ -39,3 +44,35 @@
 		</tfoot>
 	</table>
 </div>
+<tmpl_if name="has_mailquota">
+<script>
+(function() {
+	var el = document.getElementById('mailquotaSummaryChart');
+	if (!el) return;
+	var labels = [], used = [], colors = [];
+	var palette = ['#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#6366f1'];
+	<tmpl_loop name='mailquota'>
+	labels.push('{tmpl_var name="email"}');
+	used.push({tmpl_var name="used_percentage"});
+	colors.push(palette[(labels.length - 1) % palette.length]);
+	</tmpl_loop>
+	new Chart(el.getContext('2d'), {
+		type: 'bar',
+		data: { labels: labels, datasets: [{ data: used, backgroundColor: colors, borderRadius: 6, barPercentage: 0.6 }] },
+		options: {
+			indexAxis: 'y',
+			responsive: true,
+			maintainAspectRatio: false,
+			scales: {
+				x: { max: 100, ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' } },
+				y: { ticks: { font: { size: 11 } }, grid: { display: false } }
+			},
+			plugins: {
+				legend: { display: false },
+				tooltip: { backgroundColor: 'rgba(15,23,42,0.85)', cornerRadius: 6, callbacks: { label: function(c) { return c.parsed.x + '% used'; } } }
+			}
+		}
+	});
+})();
+</script>
+</tmpl_if>

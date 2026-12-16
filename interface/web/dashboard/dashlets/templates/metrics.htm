@@ -1,69 +1,80 @@
-<!--<div class="{tmpl_var name='tablelayout'}">-->
-<div>
-    <div><h3>{tmpl_var name="label_chart_title"}</h3></div>
-    <div style="padding-bottom:10px;"><canvas height="30" id="loadchart" style="background-color: white;"></canvas></div>
-    <div style="padding-bottom:10px;"><canvas height="30" id="memchart" style="background-color: white;"></canvas></div>
-    <div style="padding-bottom:10px;"><canvas height="30" id="rxchart" style="background-color: white;"></canvas></div>
-    <div style="padding-bottom:10px;"><canvas height="30" id="txchart" style="background-color: white;"></canvas></div>
+<div class="zyntro-metrics">
+    <h3 class="zyntro-metrics__title">{tmpl_var name="label_chart_title"}</h3>
+    <div class="zyntro-metrics__grid">
+        <div class="zyntro-metrics__card">
+            <span class="zyntro-metrics__card-label">{tmpl_var name="loadchart_label"}</span>
+            <canvas id="loadchart" height="120"></canvas>
+        </div>
+        <div class="zyntro-metrics__card">
+            <span class="zyntro-metrics__card-label">{tmpl_var name="memchart_label"}</span>
+            <canvas id="memchart" height="120"></canvas>
+        </div>
+        <div class="zyntro-metrics__card">
+            <span class="zyntro-metrics__card-label">{tmpl_var name="rxchart_label"}</span>
+            <canvas id="rxchart" height="120"></canvas>
+        </div>
+        <div class="zyntro-metrics__card">
+            <span class="zyntro-metrics__card-label">{tmpl_var name="txchart_label"}</span>
+            <canvas id="txchart" height="120"></canvas>
+        </div>
+    </div>
 </div>
 
 <script>
-    createChart('loadchart', '{tmpl_var name="loadchart_label"}', [{tmpl_var name='label'}], [{tmpl_var name='loadchart_data'}]);
-    createChart('memchart', '{tmpl_var name="memchart_label"}', [{tmpl_var name='label'}], [{tmpl_var name='memchart_data'}]);
-    createChart('rxchart', '{tmpl_var name="rxchart_label"}', [{tmpl_var name='label'}], [{tmpl_var name='rxchart_data'}]);
-    createChart('txchart', '{tmpl_var name="txchart_label"}', [{tmpl_var name='label'}], [{tmpl_var name='txchart_data'}]);
-    
-    function createChart(chartname, label, labels, data) {
-        var ctx = document.getElementById(chartname).getContext('2d');
-        var chart = new Chart(ctx, {
-            type: 'line', // Type of chart
+(function() {
+    var colors = [
+        { border: '#3b82f6', bg: 'rgba(59,130,246,0.15)' },
+        { border: '#8b5cf6', bg: 'rgba(139,92,246,0.15)' },
+        { border: '#10b981', bg: 'rgba(16,185,129,0.15)' },
+        { border: '#f59e0b', bg: 'rgba(245,158,11,0.15)' }
+    ];
+    var charts = [
+        { id: 'loadchart', label: '{tmpl_var name="loadchart_label"}', ci: 0 },
+        { id: 'memchart',  label: '{tmpl_var name="memchart_label"}',  ci: 1 },
+        { id: 'rxchart',   label: '{tmpl_var name="rxchart_label"}',   ci: 2 },
+        { id: 'txchart',   label: '{tmpl_var name="txchart_label"}',   ci: 3 }
+    ];
+    var labels = [{tmpl_var name='label'}];
+    var allData = [
+        [{tmpl_var name='loadchart_data'}],
+        [{tmpl_var name='memchart_data'}],
+        [{tmpl_var name='rxchart_data'}],
+        [{tmpl_var name='txchart_data'}]
+    ];
+
+    charts.forEach(function(cfg, i) {
+        var el = document.getElementById(cfg.id);
+        if (!el) return;
+        var c = colors[cfg.ci];
+        new Chart(el.getContext('2d'), {
+            type: 'line',
             data: {
-                labels: labels, // Empty array to remove labels
+                labels: labels,
                 datasets: [{
-                    label: label, // Name of the dataset
-                    data: data, // Data points
-                    borderWidth: 1,
-                    tension: 0.4, // Tension for cubic interpolation
-                    cubicInterpolationMode: 'default', // Can be 'default' or 'monotone'
-                    borderColor: 'rgb(75, 192, 192)', // Color of the line
-                    backgroundColor: 'rgba(75, 192, 192, 0.2)', // Color for filling the area below the line
-                    fill: true // Enable fill below the line
+                    label: cfg.label,
+                    data: allData[i],
+                    borderColor: c.border,
+                    backgroundColor: c.bg,
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 0,
+                    pointHitRadius: 8
                 }]
             },
             options: {
+                responsive: true,
+                maintainAspectRatio: false,
                 scales: {
-                    x: {
-                        display: false, // Hide the x-axis
-                    },
-                    y: {
-                        beginAtZero: true // Start y-axis at zero
-                    }
+                    x: { display: false },
+                    y: { beginAtZero: true, ticks: { maxTicksLimit: 4, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' } }
                 },
                 plugins: {
-                    legend: {
-                        labels: {
-                            generateLabels: function(chart) {
-                                const data = chart.data;
-                                return data.datasets.map(function(dataset, i) {
-                                    return {
-                                        text: dataset.label,
-                                        fillStyle: 'white', // Set to empty string to hide the colored box
-                                        hidden: !chart.isDatasetVisible(i),
-                                        lineCap: dataset.borderCapStyle,
-                                        lineDash: dataset.borderDash,
-                                        lineDashOffset: dataset.borderDashOffset,
-                                        lineJoin: dataset.borderJoinStyle,
-                                        lineWidth: dataset.borderWidth,
-                                        strokeStyle: 'white',
-                                        pointStyle: 'white', // Set to empty string to hide the point style
-                                        datasetIndex: i
-                                    };
-                                });
-                            }
-                        }
-                    }
+                    legend: { display: false },
+                    tooltip: { backgroundColor: 'rgba(15,23,42,0.85)', cornerRadius: 6, padding: 8, titleFont: { size: 12 }, bodyFont: { size: 12 } }
                 }
             }
         });
-    }    
+    });
+})();
 </script>

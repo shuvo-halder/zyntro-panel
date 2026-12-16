@@ -1,3 +1,6 @@
+<div class="zyntro-quota-summary">
+	<canvas id="dbquotaSummaryChart" height="180"></canvas>
+</div>
 <div class='table-wrapper'>
 	<table class='table'>
 	  <caption>{tmpl_var name='databasequota_txt'}</caption>
@@ -33,3 +36,34 @@
     <tfoot>
   </table>
 </div>
+<script>
+(function() {
+	var el = document.getElementById('dbquotaSummaryChart');
+	if (!el) return;
+	var labels = [], used = [], colors = [];
+	var palette = ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#06b6d4','#ec4899','#6366f1'];
+	<tmpl_loop name='databasequota'>
+	labels.push('{tmpl_var name="database_name"}');
+	used.push({tmpl_var name="used_percentage"});
+	colors.push(palette[(labels.length - 1) % palette.length]);
+	</tmpl_loop>
+	if (labels.length === 0) { el.parentNode.style.display = 'none'; return; }
+	new Chart(el.getContext('2d'), {
+		type: 'bar',
+		data: { labels: labels, datasets: [{ data: used, backgroundColor: colors, borderRadius: 6, barPercentage: 0.6 }] },
+		options: {
+			indexAxis: 'y',
+			responsive: true,
+			maintainAspectRatio: false,
+			scales: {
+				x: { max: 100, ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' } },
+				y: { ticks: { font: { size: 11 } }, grid: { display: false } }
+			},
+			plugins: {
+				legend: { display: false },
+				tooltip: { backgroundColor: 'rgba(15,23,42,0.85)', cornerRadius: 6, callbacks: { label: function(c) { return c.parsed.x + '% used'; } } }
+			}
+		}
+	});
+})();
+</script>

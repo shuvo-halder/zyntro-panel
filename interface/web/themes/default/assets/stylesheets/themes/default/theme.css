@@ -226,3 +226,12 @@ border-bottom-color: #d3d7da; } }
 #sidebar .zyntro-sidenav__link:focus {
 	background: #f8fafc;
 }
+
+.zyntro-metrics__card {
+	background: #f8fafc;
+	border-color: #e5e7eb;
+}
+
+.zyntro-metrics__card-label {
+	color: #6b7280;
+}

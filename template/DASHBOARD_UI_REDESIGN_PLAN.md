@@ -191,7 +191,7 @@ Change amount: `medium`
 
 ### Phase 5 — Charts and dashboard interactions
 
-Status: `NEXT`
+Status: `5A DONE / 5B PENDING`
 
 - Existing local Chart.js asset ব্যবহার করা; external CDN dependency যাচাই/কমিয়ে আনা
 - Mini chart, donut chart, revenue chart এবং circular statistic-এর data contract নির্ধারণ
@@ -209,6 +209,23 @@ Expected files:
 - প্রয়োজনে Chart.js configuration helper
 
 Expected change: `medium to high`
+
+Completed in Phase 5A:
+
+- Metrics dashlet: replaced flat single-color charts with a 2x2 card grid, each with its own color, hidden legend, smooth fill, and responsive layout
+- Quota dashlets (web/mail/database): added horizontal bar chart summaries showing per-item usage percentage above the existing tables
+- All charts use the existing local `chart.umd.js`; no new CDN dependencies added
+- Added CSS-only fade-in animation for dashlets (no AOS/GSAP/IntersectionObserver needed)
+- Added `.zyntro-metrics__card` and `.zyntro-quota-summary` structural CSS
+- Added metric card colors for default and dark themes
+- Empty dashlets hidden via `:empty` selector
+- Charts wrapped in IIFEs to avoid global scope pollution
+
+Remaining for Phase 5B:
+
+- Invoice/revenue charts (no backend data source exists yet)
+- Dark mode chart palette (dark theme loading strategy still pending)
+- Interactive table sorting/filtering
 
 ### Phase 6 — Data and permissions
 
@@ -278,9 +295,9 @@ Expected change: `low to medium`
 
 ## Progress tracking
 
-- Overall status: `Phase 4 complete; Phase 5 ready to start`
+- Overall status: `Phase 5A complete; Phase 5B/6/7 pending`
 - Files changed by this plan: `template/DASHBOARD_UI_REDESIGN_PLAN.md`, dashboard template/CSS/theme/navigation files
-- UI code changed: `8 files`
+- UI code changed: `11 files`
 - Backend/data code changed: `0 files`
 - Tests run: `None yet; source inspection only`
 - Last review: `template/index.html`, `interface/web/dashboard/dashboard.php`, `dashboard.htm`, and dashboard dashlets

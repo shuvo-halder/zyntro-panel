@@ -1044,3 +1044,68 @@ max-width: 1260px; }
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+/* Metrics dashlet charts */
+.zyntro-metrics {
+	padding: 18px;
+}
+
+.zyntro-metrics__title {
+	margin: 0 0 16px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.zyntro-metrics__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.zyntro-metrics__card {
+	position: relative;
+	padding: 12px;
+	border: 1px solid;
+	border-radius: 10px;
+}
+
+.zyntro-metrics__card-label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .02em;
+}
+
+.zyntro-metrics__card canvas {
+	display: block;
+	width: 100% !important;
+}
+
+/* Quota summary charts */
+.zyntro-quota-summary {
+	position: relative;
+	padding: 14px 18px;
+	min-height: 120px;
+}
+
+/* Dashlet enter animation (CSS only) */
+.zyntro-dashboard__dashlet {
+	animation: zyntro-fadein .35s ease both;
+}
+
+@keyframes zyntro-fadein {
+	from { opacity: 0; transform: translateY(8px); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Empty dashlet state */
+.zyntro-dashboard__dashlet:empty {
+	display: none;
+}
+
+@media screen and (max-width: 600px) {
+	.zyntro-metrics__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
