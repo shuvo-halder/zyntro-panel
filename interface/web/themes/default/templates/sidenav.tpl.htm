@@ -1,6 +1,6 @@
 <tmpl_loop name="nav_left">
 	<tmpl_if name="title">
-		<header>
+		<header class="zyntro-sidenav__section-title">
 			<tmpl_if name="is_link" op="!=" value="no">
 				<tmpl_if name="startpage">
 					<tmpl_if name="startpage_target" op="==" value="_blank">
@@ -8,7 +8,7 @@
 					<tmpl_elseif name="startpage_target" op="==" value="_top">
 						<a href="{tmpl_var name='startpage'}" target="_top">
 					<tmpl_else>
-						<a href="#" class="subnav-header" data-load-content="{tmpl_var name='startpage'}">
+						<a href="#" class="subnav-header zyntro-sidenav__link" data-load-content="{tmpl_var name='startpage'}">
 					</tmpl_if>
 				</tmpl_if>
 			</tmpl_if>
@@ -20,7 +20,7 @@
 			</tmpl_if>
 		</header>
 	</tmpl_if>
-	<ul id="sub-navigation">
+	<ul id="sub-navigation" class="zyntro-sidenav__list">
 	  <tmpl_loop name="items">
 	  <li<tmpl_if name="html_id"> id='<tmpl_var name="html_id">' </tmpl_if>>
 		<tmpl_if name="link">
@@ -29,7 +29,7 @@
 			<tmpl_elseif name="target" op="==" value="_top">
 				<a href="{tmpl_var name='link'}" target="_top">
 			<tmpl_else>
-				<a href="#" data-load-content="{tmpl_var name='link'}">
+				<a href="#" class="zyntro-sidenav__link" data-load-content="{tmpl_var name='link'}">
 			</tmpl_if>
 		</tmpl_if>
 		  <div{tmpl_if name='css'} style="{tmpl_var name='css'}"{/tmpl_if}>

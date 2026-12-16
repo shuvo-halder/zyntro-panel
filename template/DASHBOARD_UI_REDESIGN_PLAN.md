@@ -160,7 +160,7 @@ Change amount: `medium`
 
 ### Phase 4 — Navigation and responsive behavior
 
-Status: `NEXT`
+Status: `DONE`
 
 - Existing module navigation-এর সঙ্গে নতুন sidebar visual style মিলানো
 - Active module/item state ঠিক করা
@@ -177,9 +177,21 @@ Expected files:
 
 Expected change: `medium`
 
+Completed in this phase:
+
+- Added scoped classes and accessibility labels to the top navigation
+- Added scoped classes to side-navigation sections, lists and AJAX links
+- Preserved existing `data-capp`, `data-load-content` and `subnav-header` behavior
+- Added navigation spacing, active/hover/focus styling for default and dark themes
+- Improved top navigation behavior at tablet widths
+- Improved mobile off-canvas menu width and overlay alignment
+- Kept existing Pushy and `loadPushyMenu()` behavior intact
+
+Change amount: `medium`
+
 ### Phase 5 — Charts and dashboard interactions
 
-Status: `PENDING`
+Status: `NEXT`
 
 - Existing local Chart.js asset ব্যবহার করা; external CDN dependency যাচাই/কমিয়ে আনা
 - Mini chart, donut chart, revenue chart এবং circular statistic-এর data contract নির্ধারণ
@@ -255,20 +267,20 @@ Expected change: `low to medium`
 | `interface/web/dashboard/templates/dashboard.htm` | New dashboard markup | In progress | Medium | Header, alerts and two-column dashlet shell added |
 | `interface/web/dashboard/dashboard.php` | Real data and variables | Pending | Medium/High | Role-aware data required |
 | `interface/web/themes/default/templates/main.tpl.htm` | Only if global shell needs adjustment | Pending | Low/Medium | Avoid unnecessary global breakage |
-| `interface/web/themes/default/templates/topnav.tpl.htm` | Header/navigation alignment | Pending | Medium | Depends on scope decision |
-| `interface/web/themes/default/templates/sidenav.tpl.htm` | Sidebar visual mapping | Pending | Medium | Preserve module links |
+| `interface/web/themes/default/templates/topnav.tpl.htm` | Header/navigation alignment | Done | Low | Added scoped nav class and label |
+| `interface/web/themes/default/templates/sidenav.tpl.htm` | Sidebar visual mapping | Done | Low | Added scoped section/list/link classes |
 | `interface/web/themes/default/assets/stylesheets/ispconfig.css` | Dashboard-scoped layout/component polish | Done | Medium | Added `.zyntro-dashboard` rules and breakpoints |
 | `interface/web/themes/default/assets/stylesheets/themes/default/theme.css` | Default dashboard palette | Done | Medium | Added scoped card/header/module colors |
 | `interface/web/themes/default/assets/stylesheets/themes/dark/theme.css` | Dark dashboard palette parity | Done | Medium | Added scoped dark card/header/module colors |
-| `interface/web/themes/default/assets/stylesheets/responsive.css` | Breakpoint/layout behavior | Pending | Medium | Mobile table/form focus |
+| `interface/web/themes/default/assets/stylesheets/responsive.css` | Breakpoint/layout behavior | Done | Medium | Added nav and mobile off-canvas rules |
 | `interface/web/themes/default/assets/javascripts/ispconfig.js` | Only required interaction changes | Pending | Low/Medium | Protect AJAX behavior |
 | `interface/web/dashboard/lib/lang/` | New labels/messages | Pending | Low | English first, translations later |
 
 ## Progress tracking
 
-- Overall status: `Phase 3 complete; Phase 4 ready to start`
-- Files changed by this plan: `template/DASHBOARD_UI_REDESIGN_PLAN.md`, `interface/web/dashboard/templates/dashboard.htm`, dashboard CSS/theme files
-- UI code changed: `4 files`
+- Overall status: `Phase 4 complete; Phase 5 ready to start`
+- Files changed by this plan: `template/DASHBOARD_UI_REDESIGN_PLAN.md`, dashboard template/CSS/theme/navigation files
+- UI code changed: `7 files`
 - Backend/data code changed: `0 files`
 - Tests run: `None yet; source inspection only`
 - Last review: `template/index.html`, `interface/web/dashboard/dashboard.php`, `dashboard.htm`, and dashboard dashlets
@@ -289,6 +301,15 @@ Expected change: `low to medium`
 - Added default theme card/header/module colors
 - Added dark theme card/header/module colors
 - Preserved the existing global panel styles outside the `.zyntro-dashboard` scope
+
+### Phase 4 change log
+
+- Added `.zyntro-topnav` and `.zyntro-topnav__item` classes to the top navigation
+- Added `.zyntro-sidenav__section-title`, `.zyntro-sidenav__list` and `.zyntro-sidenav__link` classes to side navigation
+- Added `aria-label` to the main navigation
+- Added default/dark navigation active, hover and focus colors
+- Added tablet top-nav compression and mobile off-canvas sizing rules
+- Did not change navigation event handlers or AJAX routing
 
 ### Phase 1 findings log
 

@@ -201,3 +201,25 @@ border-bottom-color: #d3d7da; } }
 	background: #1e3a5f;
 	border-color: #3b82f6;
 }
+
+.zyntro-topnav {
+	background: #1e293b;
+	border-color: #334155;
+}
+
+.zyntro-topnav__item {
+	background: transparent;
+	color: #94a3b8;
+}
+
+.zyntro-topnav__item:hover,
+.zyntro-topnav__item:focus,
+.zyntro-topnav__item.active {
+	background: #243b55;
+	color: #93c5fd;
+}
+
+#sidebar .zyntro-sidenav__link:hover,
+#sidebar .zyntro-sidenav__link:focus {
+	background: #1e293b;
+}
