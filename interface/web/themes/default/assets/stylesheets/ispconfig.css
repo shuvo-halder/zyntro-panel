@@ -1109,3 +1109,22 @@ max-width: 1260px; }
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+/* Sortable table headers */
+.zyntro-dashboard .table thead th[data-sort-dir] {
+	position: relative;
+}
+
+.zyntro-dashboard .table thead th[data-sort-dir]::after {
+	display: inline-block;
+	margin-left: 4px;
+	font-size: 10px;
+}
+
+.zyntro-dashboard .table thead th[data-sort-dir="asc"]::after {
+	content: "\25B2";
+}
+
+.zyntro-dashboard .table thead th[data-sort-dir="desc"]::after {
+	content: "\25BC";
+}

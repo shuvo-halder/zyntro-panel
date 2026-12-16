@@ -35,6 +35,7 @@
 </head>
 
 <body>
+  <script>try{if(localStorage.getItem('zyntro-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
   <!-- off canvas -->
   <nav class='pushy pushy-left'></nav>
   <div class='site-overlay'></div>
@@ -53,6 +54,7 @@
             <!-- logout button -->
             <tmpl_if name="cpuser">
 				<button type='button' id='logout-button' class='btn btn-sm btn-danger text-uppercase' data-load-content="login/logout.php"><tmpl_var name="logout_txt"> <tmpl_var name="cpuser"></button>
+				<button type='button' id='zyntro-darkmode-btn' class='zyntro-darkmode-toggle' title='Toggle dark mode'><i id='zyntro-darkmode-icon' class='bi bi-moon-fill'></i></button>
 				<tmpl_if name='usertype' op='==' value='normaluser'>
 					<!-- search field -->
 					<form action='#' method='get' id='searchform' role='form'>
@@ -160,6 +162,90 @@
 
 	});
   //-->
+  </script>
+  <script>
+  (function() {
+    var btn = document.getElementById('zyntro-darkmode-btn');
+    var icon = document.getElementById('zyntro-darkmode-icon');
+    if (!btn) return;
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        if (icon) { icon.className = 'bi bi-sun-fill'; }
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        if (icon) { icon.className = 'bi bi-moon-fill'; }
+      }
+    }
+
+    applyTheme(localStorage.getItem('zyntro-theme') || 'light');
+
+    btn.addEventListener('click', function() {
+      var current = document.documentElement.getAttribute('data-theme');
+      var next = current === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('zyntro-theme', next); } catch(e) {}
+      applyTheme(next);
+    });
+  })();
+
+  (function() {
+    function makeSortable(table) {
+      var thead = table.querySelector('thead');
+      var tbody = table.querySelector('tbody');
+      if (!thead || !tbody) return;
+      var headers = thead.querySelectorAll('th');
+      headers.forEach(function(th, colIdx) {
+        th.style.cursor = 'pointer';
+        th.style.userSelect = 'none';
+        th.addEventListener('click', function() {
+          var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+          var asc = th.getAttribute('data-sort-dir') !== 'asc';
+          headers.forEach(function(h) { h.removeAttribute('data-sort-dir'); });
+          th.setAttribute('data-sort-dir', asc ? 'asc' : 'desc');
+          rows.sort(function(a, b) {
+            var aCell = a.children[colIdx];
+            var bCell = b.children[colIdx];
+            if (!aCell || !bCell) return 0;
+            var aVal = (aCell.textContent || '').trim();
+            var bVal = (bCell.textContent || '').trim();
+            var aNum = parseFloat(aVal.replace(/[^0-9.\-]/g, ''));
+            var bNum = parseFloat(bVal.replace(/[^0-9.\-]/g, ''));
+            if (!isNaN(aNum) && !isNaN(bNum)) return asc ? aNum - bNum : bNum - aNum;
+            return asc ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+          });
+          rows.forEach(function(row) { tbody.appendChild(row); });
+        });
+      });
+    }
+
+    function initSorting() {
+      var dashlet = document.querySelector('.zyntro-dashboard');
+      if (!dashlet) return;
+      var tables = dashlet.querySelectorAll('.table');
+      tables.forEach(makeSortable);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSorting);
+    } else {
+      initSorting();
+    }
+
+    var observer = new MutationObserver(function() {
+      var dashlet = document.querySelector('.zyntro-dashboard');
+      if (dashlet) {
+        dashlet.querySelectorAll('.table').forEach(function(t) {
+          if (!t.dataset.zyntroSortable) {
+            t.dataset.zyntroSortable = '1';
+            makeSortable(t);
+          }
+        });
+      }
+    });
+    var content = document.getElementById('pageContent');
+    if (content) observer.observe(content, { childList: true, subtree: true });
+  })();
   </script>
 </body>
 

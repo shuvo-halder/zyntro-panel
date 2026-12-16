@@ -235,3 +235,242 @@ border-bottom-color: #d3d7da; } }
 .zyntro-metrics__card-label {
 	color: #6b7280;
 }
+
+/* =========================================================================
+   Dark mode: activated by [data-theme="dark"] on <html>.
+   Toggle is in the header bar; preference stored in localStorage.
+   ========================================================================= */
+[data-theme="dark"] body {
+	background: #101a22;
+	color: #dfdfdf;
+}
+
+[data-theme="dark"] .form-control:focus {
+	border-color: #f9f1c9;
+}
+
+[data-theme="dark"] .formbutton-default {
+	background: linear-gradient(to bottom, white, #b9bbbd);
+	color: #101a22;
+}
+[data-theme="dark"] .formbutton-default:hover {
+	background: linear-gradient(to bottom, #f2f2f2, #acaeb1);
+}
+
+[data-theme="dark"] .formbutton-success {
+	border-color: #5aab68;
+	color: #101a22;
+}
+[data-theme="dark"] .formbutton-success:hover,
+[data-theme="dark"] .formbutton-success.active {
+	color: #101a22;
+}
+
+[data-theme="dark"] #searchform button {
+	background: linear-gradient(to bottom, white, #b9bbbd);
+}
+[data-theme="dark"] #searchform button:hover {
+	background: linear-gradient(to bottom, #f2f2f2, #acaeb1);
+}
+
+[data-theme="dark"] #main-navigation a {
+	background: linear-gradient(to bottom, white, #b9bbbd);
+	border-bottom-color: #878787;
+}
+[data-theme="dark"] #main-navigation a:hover {
+	background: linear-gradient(to bottom, #f2f2f2, #acaeb1);
+}
+[data-theme="dark"] #main-navigation a:hover,
+[data-theme="dark"] #main-navigation a.active {
+	border-bottom-color: #6b6b6b;
+	color: #c70f19;
+}
+[data-theme="dark"] #main-navigation .icon {
+	text-shadow: 1px 1px 1px #101a22;
+}
+
+[data-theme="dark"] #sidebar {
+	border-color: #cedded;
+	background: #101a22;
+}
+[data-theme="dark"] #sidebar header {
+	background: #00313d;
+	color: #f9f1c9;
+}
+[data-theme="dark"] #sidebar li {
+	border-top-color: #cedded;
+}
+[data-theme="dark"] #sidebar a:hover {
+	color: #f2eaca;
+}
+
+[data-theme="dark"] .page-header {
+	border-color: #878787;
+}
+
+[data-theme="dark"] .alert-notification {
+	background: #00313d;
+	border-color: #cedded;
+	color: #f9f1c9;
+}
+[data-theme="dark"] .alert-notification a {
+	color: #e8d9a1;
+}
+[data-theme="dark"] .alert-notification a:hover {
+	color: #f2eaca;
+}
+
+[data-theme="dark"] .modules li {
+	background: #101a22;
+	border-color: #d3d7da;
+}
+[data-theme="dark"] .modules .button {
+	background: linear-gradient(to bottom, white, #b9bbbd);
+	border-bottom-color: #878787;
+}
+[data-theme="dark"] .modules .button:hover {
+	background: linear-gradient(to bottom, #f2f2f2, #acaeb1);
+}
+
+[data-theme="dark"] .table-wrapper {
+	background: #101a22;
+	border-color: #d3d7da;
+}
+[data-theme="dark"] .table caption {
+	border-bottom-color: #d3d7da;
+}
+[data-theme="dark"] .table tbody tr {
+	border-top-color: #d3d7da;
+}
+[data-theme="dark"] .table tbody tr:nth-child(odd),
+[data-theme="dark"] .table tbody tr:nth-child(even) {
+	background: #101a22;
+}
+[data-theme="dark"] .table tbody tr:hover {
+	background: #00313d;
+}
+
+[data-theme="dark"] .tfooter {
+	border-top-color: #d3d7da;
+}
+
+[data-theme="dark"] .content-tab-wrapper {
+	background: #101a22;
+	border-color: #d3d7da;
+}
+[data-theme="dark"] .content-tab-wrapper .nav-tabs {
+	background: #243b55;
+}
+[data-theme="dark"] .content-tab-wrapper .nav-tabs > li > a {
+	border-right-color: #d3d7da !important;
+}
+[data-theme="dark"] .content-tab-wrapper .nav-tabs > li > a:hover {
+	background: #1c2f43;
+}
+[data-theme="dark"] .content-tab-wrapper .nav-tabs .active a {
+	background: #101a22 !important;
+}
+
+[data-theme="dark"] thead.dark {
+	background: linear-gradient(to bottom, #2b556d, #1c394e) !important;
+	color: #dfdfdf;
+}
+
+[data-theme="dark"] #footer {
+	border-top-color: #d3d7da;
+}
+
+[data-theme="dark"] .pushy {
+	background: #101a22;
+}
+[data-theme="dark"] .pushy a:hover,
+[data-theme="dark"] .pushy a.active {
+	background: #101a22;
+}
+
+[data-theme="dark"] .zyntro-dashboard__header {
+	border-bottom-color: #334155;
+}
+[data-theme="dark"] .zyntro-dashboard__eyebrow {
+	color: #94a3b8;
+}
+[data-theme="dark"] .zyntro-dashboard__heading h1 {
+	color: #f1f5f9;
+}
+[data-theme="dark"] .zyntro-dashboard__dashlet {
+	background: #1e293b;
+	border-color: #334155;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+[data-theme="dark"] .zyntro-dashboard__dashlet:hover {
+	box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+}
+[data-theme="dark"] .zyntro-dashboard__dashlet .modules li {
+	background: #0f172a;
+	border-color: #334155;
+	box-shadow: none;
+}
+[data-theme="dark"] .zyntro-dashboard__dashlet .modules li:hover {
+	background: #1e3a5f;
+	border-color: #3b82f6;
+}
+
+[data-theme="dark"] .zyntro-topnav {
+	background: #1e293b;
+	border-color: #334155;
+}
+[data-theme="dark"] .zyntro-topnav__item {
+	background: transparent;
+	color: #94a3b8;
+}
+[data-theme="dark"] .zyntro-topnav__item:hover,
+[data-theme="dark"] .zyntro-topnav__item:focus,
+[data-theme="dark"] .zyntro-topnav__item.active {
+	background: #243b55;
+	color: #93c5fd;
+}
+
+[data-theme="dark"] #sidebar .zyntro-sidenav__link:hover,
+[data-theme="dark"] #sidebar .zyntro-sidenav__link:focus {
+	background: #1e293b;
+}
+
+[data-theme="dark"] .zyntro-metrics__card {
+	background: #0f172a;
+	border-color: #334155;
+}
+[data-theme="dark"] .zyntro-metrics__card-label {
+	color: #94a3b8;
+}
+
+/* Dark mode toggle button */
+.zyntro-darkmode-toggle {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 4px 10px;
+	border: 1px solid #d3d7da;
+	border-radius: 6px;
+	background: transparent;
+	cursor: pointer;
+	vertical-align: middle;
+	font-size: 14px;
+	line-height: 1;
+	color: inherit;
+	transition: background .2s, border-color .2s;
+}
+.zyntro-darkmode-toggle:hover {
+	background: rgba(0,0,0,.06);
+}
+[data-theme="dark"] .zyntro-darkmode-toggle {
+	border-color: #475569;
+}
+[data-theme="dark"] .zyntro-darkmode-toggle:hover {
+	background: rgba(255,255,255,.08);
+}
+
+@media screen and (max-width: 860px) {
+	[data-theme="dark"] #main-navigation a {
+		border-right-color: #d3d7da;
+		border-bottom-color: #d3d7da;
+	}
+}

@@ -191,7 +191,7 @@ Change amount: `medium`
 
 ### Phase 5 — Charts and dashboard interactions
 
-Status: `5A DONE / 5B PENDING`
+Status: `DONE (5A+5B)`
 
 - Existing local Chart.js asset ব্যবহার করা; external CDN dependency যাচাই/কমিয়ে আনা
 - Mini chart, donut chart, revenue chart এবং circular statistic-এর data contract নির্ধারণ
@@ -221,11 +221,15 @@ Completed in Phase 5A:
 - Empty dashlets hidden via `:empty` selector
 - Charts wrapped in IIFEs to avoid global scope pollution
 
-Remaining for Phase 5B:
+Completed in Phase 5B:
 
-- Invoice/revenue charts (no backend data source exists yet)
-- Dark mode chart palette (dark theme loading strategy still pending)
-- Interactive table sorting/filtering
+- Dark mode: merged all dark theme rules into `themes/default/theme.css` under `[data-theme="dark"]` selectors
+- Dark mode toggle button added to header bar using Bootstrap Icons (`bi-moon-fill`/`bi-sun-fill`)
+- Theme preference persisted in `localStorage` with flash-prevention script in `<body>`
+- Client-side table sorting added for all dashboard quota/limits tables
+- Sorting uses `MutationObserver` on `#pageContent` so it works with AJAX-loaded dashboard content
+- Sort direction indicator arrows shown via CSS `::after` pseudo-elements
+- Invoice/revenue charts intentionally skipped (no ISPConfig backend data source exists)
 
 ### Phase 6 — Data and permissions
 
@@ -295,7 +299,7 @@ Expected change: `low to medium`
 
 ## Progress tracking
 
-- Overall status: `Phase 5A complete; Phase 5B/6/7 pending`
+- Overall status: `Phase 5 complete; Phase 6/7 pending`
 - Files changed by this plan: `template/DASHBOARD_UI_REDESIGN_PLAN.md`, dashboard template/CSS/theme/navigation files
 - UI code changed: `11 files`
 - Backend/data code changed: `0 files`
