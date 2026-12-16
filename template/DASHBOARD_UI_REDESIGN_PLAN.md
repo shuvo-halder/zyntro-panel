@@ -280,7 +280,7 @@ Expected change: `low to medium`
 
 - Overall status: `Phase 4 complete; Phase 5 ready to start`
 - Files changed by this plan: `template/DASHBOARD_UI_REDESIGN_PLAN.md`, dashboard template/CSS/theme/navigation files
-- UI code changed: `7 files`
+- UI code changed: `8 files`
 - Backend/data code changed: `0 files`
 - Tests run: `None yet; source inspection only`
 - Last review: `template/index.html`, `interface/web/dashboard/dashboard.php`, `dashboard.htm`, and dashboard dashlets
@@ -310,6 +310,13 @@ Expected change: `low to medium`
 - Added default/dark navigation active, hover and focus colors
 - Added tablet top-nav compression and mobile off-canvas sizing rules
 - Did not change navigation event handlers or AJAX routing
+
+### Post-Phase 4 bugfix log
+
+- Moved dashboard CSS block from the middle of the country flag sprite list to the end of `ispconfig.css`
+- Switched `main.tpl.htm` to load unminified `responsive.css` and `theme.css` so that zyntro navigation and theme rules are applied (the `.min.css` files were stale and missing all zyntro rules)
+- Removed duplicate `fonts.min.css` import from `main.tpl.htm`
+- Dark theme colors in `themes/dark/theme.css` remain unused — the panel has only the `default` theme folder; dark theme strategy is a pending decision for Phase 5+
 
 ### Phase 1 findings log
 
