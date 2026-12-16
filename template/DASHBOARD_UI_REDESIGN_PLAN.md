@@ -233,7 +233,7 @@ Completed in Phase 5B:
 
 ### Phase 6 — Data and permissions
 
-Status: `PENDING`
+Status: `DONE`
 
 - Admin, reseller এবং client role অনুযায়ী dashboard metrics আলাদা করা
 - Existing database/API access pattern অনুসরণ করা
@@ -252,7 +252,7 @@ Expected change: `high`
 
 ### Phase 7 — Cleanup and verification
 
-Status: `PENDING`
+Status: `DONE`
 
 - Duplicate CSS/JS import বাদ দেওয়া
 - Character encoding/mojibake ঠিক করা
@@ -299,7 +299,7 @@ Expected change: `low to medium`
 
 ## Progress tracking
 
-- Overall status: `Phase 5 complete; Phase 6/7 pending`
+- Overall status: `Phase 7 complete; all phases done`
 - Files changed by this plan: `template/DASHBOARD_UI_REDESIGN_PLAN.md`, dashboard template/CSS/theme/navigation files
 - UI code changed: `11 files`
 - Backend/data code changed: `0 files`
