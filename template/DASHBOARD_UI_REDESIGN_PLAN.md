@@ -130,7 +130,7 @@ Next concrete task:
 
 ### Phase 3 — Layout and visual system
 
-Status: `PENDING`
+Status: `DONE`
 
 - CSS variables দিয়ে color, spacing, radius, shadow এবং typography token তৈরি
 - Existing float-heavy layout-এর বদলে dashboard scope-এ flex/grid layout ব্যবহার
@@ -145,11 +145,22 @@ Expected files:
 - `interface/web/themes/default/assets/stylesheets/themes/dark/theme.css`
 - প্রয়োজনে নতুন dashboard stylesheet
 
-Expected change: `medium`
+Completed in this phase:
+
+- Added dashboard-scoped structural CSS under `.zyntro-dashboard`
+- Added responsive two-column/one-column dashboard grid
+- Added modern heading, eyebrow, alert spacing and dashlet wrappers
+- Added card border, radius, shadow and hover treatment
+- Improved existing dashboard tables and module cards inside the new scope
+- Added mobile table overflow and module-card breakpoints
+- Added matching default-theme and dark-theme color rules
+- Kept all rules scoped so other ISPConfig modules are not restyled accidentally
+
+Change amount: `medium`
 
 ### Phase 4 — Navigation and responsive behavior
 
-Status: `PENDING`
+Status: `NEXT`
 
 - Existing module navigation-এর সঙ্গে নতুন sidebar visual style মিলানো
 - Active module/item state ঠিক করা
@@ -246,18 +257,18 @@ Expected change: `low to medium`
 | `interface/web/themes/default/templates/main.tpl.htm` | Only if global shell needs adjustment | Pending | Low/Medium | Avoid unnecessary global breakage |
 | `interface/web/themes/default/templates/topnav.tpl.htm` | Header/navigation alignment | Pending | Medium | Depends on scope decision |
 | `interface/web/themes/default/templates/sidenav.tpl.htm` | Sidebar visual mapping | Pending | Medium | Preserve module links |
-| `interface/web/themes/default/assets/stylesheets/ispconfig.css` | Shared layout/component polish | Pending | Medium | Scope carefully |
-| `interface/web/themes/default/assets/stylesheets/themes/default/theme.css` | Default palette | Pending | Medium | Token-based approach preferred |
-| `interface/web/themes/default/assets/stylesheets/themes/dark/theme.css` | Dark palette parity | Pending | Medium | Must be tested separately |
+| `interface/web/themes/default/assets/stylesheets/ispconfig.css` | Dashboard-scoped layout/component polish | Done | Medium | Added `.zyntro-dashboard` rules and breakpoints |
+| `interface/web/themes/default/assets/stylesheets/themes/default/theme.css` | Default dashboard palette | Done | Medium | Added scoped card/header/module colors |
+| `interface/web/themes/default/assets/stylesheets/themes/dark/theme.css` | Dark dashboard palette parity | Done | Medium | Added scoped dark card/header/module colors |
 | `interface/web/themes/default/assets/stylesheets/responsive.css` | Breakpoint/layout behavior | Pending | Medium | Mobile table/form focus |
 | `interface/web/themes/default/assets/javascripts/ispconfig.js` | Only required interaction changes | Pending | Low/Medium | Protect AJAX behavior |
 | `interface/web/dashboard/lib/lang/` | New labels/messages | Pending | Low | English first, translations later |
 
 ## Progress tracking
 
-- Overall status: `Phase 2 markup in progress; CSS integration next`
-- Files changed by this plan: `template/DASHBOARD_UI_REDESIGN_PLAN.md`, `interface/web/dashboard/templates/dashboard.htm`
-- UI code changed: `1 file`
+- Overall status: `Phase 3 complete; Phase 4 ready to start`
+- Files changed by this plan: `template/DASHBOARD_UI_REDESIGN_PLAN.md`, `interface/web/dashboard/templates/dashboard.htm`, dashboard CSS/theme files
+- UI code changed: `4 files`
 - Backend/data code changed: `0 files`
 - Tests run: `None yet; source inspection only`
 - Last review: `template/index.html`, `interface/web/dashboard/dashboard.php`, `dashboard.htm`, and dashboard dashlets
@@ -270,6 +281,14 @@ Expected change: `low to medium`
 - Added `.zyntro-dashboard__grid` with separate primary and secondary columns
 - Wrapped each existing dashlet output in `.zyntro-dashboard__dashlet`
 - No dashlet PHP, database query, permission logic or role logic changed
+
+### Phase 3 change log
+
+- Added scoped dashboard layout styles to `ispconfig.css`
+- Added responsive grid collapse at tablet width and table/module adjustments at mobile widths
+- Added default theme card/header/module colors
+- Added dark theme card/header/module colors
+- Preserved the existing global panel styles outside the `.zyntro-dashboard` scope
 
 ### Phase 1 findings log
 

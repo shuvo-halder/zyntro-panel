@@ -170,3 +170,37 @@ color: inherit; }
 	border-bottom-color: #d3d7da; }
 	#main-navigation a:hover {
 border-bottom-color: #d3d7da; } }
+
+/* Dashboard redesign colors */
+.zyntro-dashboard__header {
+	border-bottom-color: #e5e7eb;
+}
+
+.zyntro-dashboard__eyebrow {
+	color: #6b7280;
+}
+
+.zyntro-dashboard__heading h1 {
+	color: #1f2937;
+}
+
+.zyntro-dashboard__dashlet {
+	background: #fff;
+	border-color: #e5e7eb;
+	box-shadow: 0 4px 14px rgba(15, 23, 42, .05);
+}
+
+.zyntro-dashboard__dashlet:hover {
+	box-shadow: 0 8px 22px rgba(15, 23, 42, .08);
+}
+
+.zyntro-dashboard__dashlet .modules li {
+	background: #f8fafc;
+	border-color: #e5e7eb;
+	box-shadow: none;
+}
+
+.zyntro-dashboard__dashlet .modules li:hover {
+	background: #eff6ff;
+	border-color: #bfdbfe;
+}
