@@ -49,9 +49,6 @@
 (function() {
 	var el = document.getElementById('mailquotaSummaryChart');
 	if (!el) return;
-	var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-	var gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-	var tickColor = isDark ? '#94a3b8' : '#64748b';
 	var labels = [], used = [], colors = [];
 	var palette = ['#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444','#06b6d4','#ec4899','#6366f1'];
 	<tmpl_loop name='mailquota'>
@@ -59,23 +56,32 @@
 	used.push({tmpl_var name="used_percentage"});
 	colors.push(palette[(labels.length - 1) % palette.length]);
 	</tmpl_loop>
-	new Chart(el.getContext('2d'), {
-		type: 'bar',
-		data: { labels: labels, datasets: [{ data: used, backgroundColor: colors, borderRadius: 6, barPercentage: 0.6 }] },
-		options: {
-			indexAxis: 'y',
-			responsive: true,
-			maintainAspectRatio: false,
-			scales: {
-				x: { max: 100, ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 }, color: tickColor }, grid: { color: gridColor } },
-				y: { ticks: { font: { size: 11 }, color: tickColor }, grid: { display: false } }
-			},
-			plugins: {
-				legend: { display: false },
-				tooltip: { backgroundColor: isDark ? 'rgba(30,41,59,0.95)' : 'rgba(15,23,42,0.85)', cornerRadius: 6, callbacks: { label: function(c) { return c.parsed.x + '% used'; } } }
+	var instance = null;
+	function build() {
+		if (instance) instance.destroy();
+		var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+		var gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+		var tickColor = isDark ? '#94a3b8' : '#64748b';
+		instance = new Chart(el.getContext('2d'), {
+			type: 'bar',
+			data: { labels: labels, datasets: [{ data: used, backgroundColor: colors, borderRadius: 6, barPercentage: 0.6 }] },
+			options: {
+				indexAxis: 'y',
+				responsive: true,
+				maintainAspectRatio: false,
+				scales: {
+					x: { max: 100, ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 }, color: tickColor }, grid: { color: gridColor } },
+					y: { ticks: { font: { size: 11 }, color: tickColor }, grid: { display: false } }
+				},
+				plugins: {
+					legend: { display: false },
+					tooltip: { backgroundColor: isDark ? 'rgba(30,41,59,0.95)' : 'rgba(15,23,42,0.85)', cornerRadius: 6, callbacks: { label: function(c) { return c.parsed.x + '% used'; } } }
+				}
 			}
-		}
-	});
+		});
+	}
+	build();
+	window.addEventListener('zyntro-theme-change', build);
 })();
 </script>
 </tmpl_if>

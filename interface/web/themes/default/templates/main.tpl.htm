@@ -186,6 +186,7 @@
       var next = current === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem('zyntro-theme', next); } catch(e) {}
       applyTheme(next);
+      try { window.dispatchEvent(new CustomEvent('zyntro-theme-change', { detail: { theme: next } })); } catch(e) {}
     });
   })();
 

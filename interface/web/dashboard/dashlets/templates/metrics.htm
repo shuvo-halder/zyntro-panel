@@ -22,16 +22,13 @@
 
 <script>
 (function() {
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    var gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
-    var tickColor = isDark ? '#94a3b8' : '#64748b';
-    var colors = [
+    var seriesColors = [
         { border: '#3b82f6', bg: 'rgba(59,130,246,0.15)' },
         { border: '#8b5cf6', bg: 'rgba(139,92,246,0.15)' },
         { border: '#10b981', bg: 'rgba(16,185,129,0.15)' },
         { border: '#f59e0b', bg: 'rgba(245,158,11,0.15)' }
     ];
-    var charts = [
+    var chartCfgs = [
         { id: 'loadchart', label: '{tmpl_var name="loadchart_label"}', ci: 0 },
         { id: 'memchart',  label: '{tmpl_var name="memchart_label"}',  ci: 1 },
         { id: 'rxchart',   label: '{tmpl_var name="rxchart_label"}',   ci: 2 },
@@ -44,40 +41,52 @@
         [{tmpl_var name='rxchart_data'}],
         [{tmpl_var name='txchart_data'}]
     ];
+    var instances = [];
 
-    charts.forEach(function(cfg, i) {
-        var el = document.getElementById(cfg.id);
-        if (!el) return;
-        var c = colors[cfg.ci];
-        new Chart(el.getContext('2d'), {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: cfg.label,
-                    data: allData[i],
-                    borderColor: c.border,
-                    backgroundColor: c.bg,
-                    borderWidth: 2,
-                    tension: 0.4,
-                    fill: true,
-                    pointRadius: 0,
-                    pointHitRadius: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: { display: false },
-                    y: { beginAtZero: true, ticks: { maxTicksLimit: 4, font: { size: 11 }, color: tickColor }, grid: { color: gridColor } }
+    function buildCharts() {
+        instances.forEach(function(c) { c.destroy(); });
+        instances = [];
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+        var tickColor = isDark ? '#94a3b8' : '#64748b';
+
+        chartCfgs.forEach(function(cfg, i) {
+            var el = document.getElementById(cfg.id);
+            if (!el) return;
+            var c = seriesColors[cfg.ci];
+            instances.push(new Chart(el.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: cfg.label,
+                        data: allData[i],
+                        borderColor: c.border,
+                        backgroundColor: c.bg,
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 0,
+                        pointHitRadius: 8
+                    }]
                 },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { backgroundColor: isDark ? 'rgba(30,41,59,0.95)' : 'rgba(15,23,42,0.85)', cornerRadius: 6, padding: 8, titleFont: { size: 12 }, bodyFont: { size: 12 } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { display: false },
+                        y: { beginAtZero: true, ticks: { maxTicksLimit: 4, font: { size: 11 }, color: tickColor }, grid: { color: gridColor } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: isDark ? 'rgba(30,41,59,0.95)' : 'rgba(15,23,42,0.85)', cornerRadius: 6, padding: 8, titleFont: { size: 12 }, bodyFont: { size: 12 } }
+                    }
                 }
-            }
+            }));
         });
-    });
+    }
+
+    buildCharts();
+    window.addEventListener('zyntro-theme-change', buildCharts);
 })();
 </script>
